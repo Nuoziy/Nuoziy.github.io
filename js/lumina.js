@@ -367,20 +367,26 @@
   $('.lightbox-close')?.addEventListener('click', () => lightbox.close());
   lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 
-  // ── 8. Contribution Heatmap & Interactive Snake ──
+  // ── 8. Contribution Heatmap & Interactive Apple-Eating Snake ──
   const uploadData = $('#upload-data');
   if (uploadData) {
     const records = JSON.parse(uploadData.textContent), yearSelect = $('#upload-year'), grid = $('.contribution-grid'), months = $('.contribution-months'), status = $('#upload-status'), detail = $('#upload-detail');
+    const scoreEl = $('#snake-apples-eaten'), scorePill = $('#snake-score-pill');
     const localDate = date => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date));
     const today = localDate(new Date()), currentYear = Number(today.slice(0, 4));
     const years = [...new Set([currentYear, ...records.map(record => Number(localDate(record.date).slice(0, 4)))])].sort((a, b) => b - a);
     years.forEach(year => { const option = document.createElement('option'); option.value = year; option.textContent = year; yearSelect.append(option); });
     const byDay = new Map();
     records.forEach(record => { const day = localDate(record.date); if (!byDay.has(day)) byDay.set(day, []); byDay.get(day).push(record); });
-    const describe = day => `${day.replace(/-/g, '.')} · ${(byDay.get(day) || []).length} 次提交`;
-    const showDay = button => {
+    const describe = day => {
+      const count = (byDay.get(day) || []).length;
+      return `${day.replace(/-/g, '.')} · ${count} 次提交（点击可投喂苹果 🍎）`;
+    };
+
+    let placeAppleAtDay = () => {};
+    const onSquareClick = button => {
       const day = button.dataset.day, entries = byDay.get(day) || [];
-      status.textContent = describe(day);
+      placeAppleAtDay(day);
       detail.replaceChildren();
       $$('.contribution-day[aria-pressed=true]').forEach(el => el.setAttribute('aria-pressed', 'false'));
       button.setAttribute('aria-pressed', 'true');
@@ -397,6 +403,7 @@
         detail.append(link);
       });
     };
+
     let restartSnake = () => {};
     const renderYear = () => {
       const year = Number(yearSelect.value), first = new Date(Date.UTC(year, 0, 1)), lastDate = new Date(Date.UTC(year, 11, 31)), days = Math.round((lastDate - first) / 86400000) + 1, offset = first.getUTCDay(), weeks = Math.ceil((offset + days) / 7);
@@ -430,16 +437,14 @@
         button.setAttribute('aria-label', describe(day));
         button.setAttribute('aria-pressed', 'false');
         button.tabIndex = -1;
-        if (day > today) {
-          button.classList.add('future');
-          button.disabled = true;
-        } else {
-          button.addEventListener('click', () => showDay(button));
-          button.addEventListener('pointerenter', () => status.textContent = describe(day));
-        }
+        if (day > today) button.classList.add('future');
+        button.addEventListener('click', () => onSquareClick(button));
+        button.addEventListener('pointerenter', () => {
+          if (!apples.size) status.textContent = describe(day);
+        });
         grid.append(button);
       }
-      const squares = $$('.contribution-day:not(:disabled)', grid), latest = squares.filter(button => Number(button.dataset.level) > 0).at(-1) || squares.at(-1);
+      const squares = $$('.contribution-day:not(.spacer)', grid), latest = squares.filter(button => Number(button.dataset.level) > 0).at(-1) || squares.at(-1);
       if (latest) latest.tabIndex = 0;
       restartSnake();
       requestAnimationFrame(() => {
@@ -447,77 +452,215 @@
         scroller.scrollLeft = Math.max(0, (latest?.offsetLeft || 0) - scroller.clientWidth * 0.65);
       });
     };
-    yearSelect.addEventListener('change', renderYear);
-    renderYear();
 
     const snakeLayer = document.createElement('div');
     snakeLayer.className = 'contribution-snake';
     snakeLayer.setAttribute('aria-hidden', 'true');
-    grid.append(snakeLayer);
     const legend = $('.contribution-legend'), toggle = document.createElement('button');
     toggle.className = 'snake-toggle';
     toggle.setAttribute('aria-label', '暂停小蛇');
     toggle.setAttribute('aria-pressed', 'false');
-    toggle.innerHTML = '<svg width="20" height="14" viewBox="0 0 28 18" fill="currentColor" aria-hidden="true"><rect x="2" y="10" width="5" height="5" rx="1" opacity=".35"/><rect x="8" y="10" width="5" height="5" rx="1" opacity=".55"/><rect x="14" y="10" width="5" height="5" rx="1" opacity=".7"/><rect x="18" y="2" width="9" height="9" rx="1.5"/></svg>';
+    toggle.innerHTML = '<svg width="18" height="12" viewBox="0 0 28 18" fill="currentColor" aria-hidden="true"><rect x="2" y="10" width="5" height="5" rx="1" opacity=".45"/><rect x="8" y="10" width="5" height="5" rx="1" opacity=".65"/><rect x="14" y="10" width="5" height="5" rx="1" opacity=".85"/><rect x="18" y="2" width="9" height="9" rx="1.5"/></svg><span>暂停小蛇</span>';
     legend.prepend(toggle);
-    let cells = [], snake = [], direction = [1, 0], timer = 0, hover = false, manualPause = false, inView = true, step = 0;
-    const indexAt = (column, row) => cells.findIndex(cell => cell.col === column && cell.row === row);
-    const paintSnake = () => {
+
+    let cells = [], coordMap = new Map(), dayMap = new Map(), snake = [], apples = new Set(), maxLen = 8, applesEaten = storage.get('lumina-apples-eaten', 0);
+    let direction = [1, 0], timer = 0, manualPause = false, inView = true, step = 0;
+    if (scoreEl) scoreEl.textContent = String(applesEaten);
+
+    const indexAt = (column, row) => {
+      const idx = coordMap.get(`${column},${row}`);
+      return idx !== undefined ? idx : -1;
+    };
+
+    const paintSnake = (justAteIndex = -1) => {
       const positions = new Map(snake.map((index, i) => [index, i]));
       cells.forEach((cell, index) => {
-        const position = positions.get(index), active = position !== undefined;
+        const position = positions.get(index), active = position !== undefined, isApple = apples.has(index);
         cell.block.classList.toggle('active', active);
         cell.block.classList.toggle('head', position === 0);
-        if (!active) { cell.block.style.setProperty('--block-scale', '.45'); cell.block.style.opacity = '0'; return; }
+        cell.block.classList.toggle('apple', isApple && !active);
+        if (index === justAteIndex) {
+          cell.block.classList.remove('eat-burst');
+          void cell.block.offsetWidth;
+          cell.block.classList.add('eat-burst');
+        }
+        if (isApple && !active) {
+          cell.block.style.opacity = '1';
+          cell.block.style.setProperty('--block-scale', '1.3');
+          return;
+        }
+        if (!active) {
+          cell.block.style.setProperty('--block-scale', '.45');
+          cell.block.style.opacity = '0';
+          return;
+        }
         const strength = 1 - position / Math.max(1, snake.length);
-        cell.block.style.backgroundColor = `rgba(41, 121, 184, ${0.35 + strength * 0.6})`;
-        cell.block.style.opacity = String(0.35 + strength * 0.6);
-        cell.block.style.setProperty('--block-scale', position === 0 ? '1.35' : String(0.85 + strength * 0.25));
+        const hueMix = Math.max(0, Math.min(1, (1 - strength) * 0.85));
+        const blue = [41, 121, 184], lavender = [142, 108, 224];
+        const color = blue.map((v, i) => Math.round(v + (lavender[i] - v) * hueMix));
+        cell.block.style.backgroundColor = `rgb(${color.join(',')})`;
+        cell.block.style.opacity = String(0.42 + strength * 0.58);
+        cell.block.style.setProperty('--block-scale', position === 0 ? '1.38' : String(0.84 + strength * 0.28));
+        cell.block.style.zIndex = position === 0 ? '3' : '2';
       });
     };
+
+    // BFS shortest path from snake head to the nearest apple
+    const findNextStepToApple = () => {
+      if (!apples.size || !snake.length) return null;
+      const headIdx = snake[0];
+      const blocked = new Set(snake.slice(0, -1));
+      const queue = [[headIdx, null]];
+      const visited = new Set([headIdx]);
+      const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+
+      while (queue.length) {
+        const [currIdx, firstMove] = queue.shift();
+        if (apples.has(currIdx) && firstMove) return firstMove;
+        const curr = cells[currIdx];
+        if (!curr) continue;
+        for (const d of dirs) {
+          const nextIdx = indexAt(curr.col + d[0], curr.row + d[1]);
+          if (nextIdx >= 0 && !visited.has(nextIdx) && !blocked.has(nextIdx)) {
+            visited.add(nextIdx);
+            queue.push([nextIdx, firstMove || { d, i: nextIdx }]);
+          }
+        }
+      }
+      // Fallback: greedy Manhattan step toward any apple if body temporarily blocks BFS
+      const head = cells[headIdx];
+      const targetIdx = [...apples][0], target = cells[targetIdx];
+      if (!head || !target) return null;
+      const candidates = dirs
+        .map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) }))
+        .filter(c => c.i >= 0 && !blocked.has(c.i))
+        .sort((a, b) => {
+          const ca = cells[a.i], cb = cells[b.i];
+          const da = Math.abs(ca.col - target.col) + Math.abs(ca.row - target.row);
+          const db = Math.abs(cb.col - target.col) + Math.abs(cb.row - target.row);
+          return da - db;
+        });
+      return candidates[0] || null;
+    };
+
+    const advanceSnake = () => {
+      const head = cells[snake[0]];
+      if (!head) return;
+      const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+      let next = findNextStepToApple();
+      if (!next) {
+        const available = directions
+          .map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) }))
+          .filter(choice => choice.i >= 0 && !snake.slice(0, -1).includes(choice.i));
+        const straight = available.find(choice => choice.d[0] === direction[0] && choice.d[1] === direction[1]);
+        next = straight && Math.random() > 0.28 ? straight : available[Math.floor(Math.random() * available.length)];
+      }
+      if (!next) {
+        snake.reverse();
+        direction = [-direction[0], -direction[1]];
+        paintSnake();
+        return;
+      }
+      snake.unshift(next.i);
+      direction = next.d;
+      step++;
+      let ateIdx = -1;
+      if (apples.has(next.i)) {
+        apples.delete(next.i);
+        ateIdx = next.i;
+        maxLen = Math.min(28, maxLen + 1);
+        applesEaten++;
+        storage.set('lumina-apples-eaten', applesEaten);
+        if (scoreEl) scoreEl.textContent = String(applesEaten);
+        if (scorePill) {
+          scorePill.classList.remove('bump');
+          void scorePill.offsetWidth;
+          scorePill.classList.add('bump');
+        }
+        status.textContent = apples.size
+          ? `😋 咔嚓！小蛇吃到了一颗苹果，还有 ${apples.size} 颗在路上～`
+          : `🎉 咔嚓！小蛇吃掉了苹果（累计投喂 ${applesEaten} 颗，当前体长 ${snake.length} 格）`;
+        syncSnake();
+      }
+      while (snake.length > maxLen) snake.pop();
+      paintSnake(ateIdx);
+    };
+
+    const syncSnake = () => {
+      clearInterval(timer);
+      const speed = apples.size > 0 ? 175 : 420;
+      if (!document.hidden && !reducedMotion.matches && !manualPause && inView) {
+        timer = setInterval(advanceSnake, speed);
+      }
+    };
+
     const measureSnake = () => {
       snakeLayer.replaceChildren();
+      coordMap.clear();
+      dayMap.clear();
+      apples.clear();
       const children = [...grid.children];
-      cells = $$('.contribution-day[data-day]', grid).map(button => {
-        const i = children.indexOf(button), block = document.createElement('span');
+      cells = $$('.contribution-day[data-day]', grid).map((button, idx) => {
+        const i = children.indexOf(button), col = Math.floor(i / 7), row = i % 7;
+        const block = document.createElement('span');
         block.className = 'snake-block';
         block.style.left = (button.offsetLeft + button.offsetWidth / 2) + 'px';
         block.style.top = (button.offsetTop + button.offsetHeight / 2) + 'px';
         block.style.width = button.offsetWidth + 'px';
         block.style.height = button.offsetHeight + 'px';
         snakeLayer.append(block);
-        return { col: Math.floor(i / 7), row: i % 7, block };
+        coordMap.set(`${col},${row}`, idx);
+        dayMap.set(button.dataset.day, idx);
+        return { col, row, block, day: button.dataset.day };
       });
       const startColumn = Math.min(38, Math.floor(Number(grid.style.getPropertyValue('--weeks')) * 0.7));
-      snake = Array.from({ length: 8 }, (_, i) => indexAt(startColumn - i, 3)).filter(i => i >= 0);
+      snake = Array.from({ length: maxLen }, (_, i) => indexAt(startColumn - i, 3)).filter(i => i >= 0);
       direction = [1, 0];
       step = 0;
       paintSnake();
     };
-    const advanceSnake = () => {
-      const head = cells[snake[0]];
-      if (!head) return;
-      const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-      const available = directions.map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) })).filter(choice => choice.i >= 0 && !snake.slice(0, -1).includes(choice.i));
-      const straight = available.find(choice => choice.d[0] === direction[0] && choice.d[1] === direction[1]);
-      const next = straight && Math.random() > 0.3 ? straight : available[Math.floor(Math.random() * available.length)];
-      if (!next) { snake.reverse(); direction = [-direction[0], -direction[1]]; paintSnake(); return; }
-      snake.unshift(next.i);
-      if (snake.length > 8) snake.pop();
-      direction = next.d;
-      step++;
+
+    placeAppleAtDay = day => {
+      const idx = dayMap.get(day);
+      if (idx === undefined) return;
+      if (snake[0] === idx) {
+        toast('刚好投喂到小蛇嘴里啦 🍎');
+        return;
+      }
+      if (apples.has(idx)) {
+        apples.delete(idx);
+        status.textContent = `已收起 ${day.replace(/-/g, '.')} 上的苹果`;
+      } else {
+        apples.add(idx);
+        const count = (byDay.get(day) || []).length;
+        status.textContent = `🍎 已在 ${day.replace(/-/g, '.')}（${count} 次提交）放上苹果，小蛇加速冲刺中！`;
+        if (manualPause) {
+          manualPause = false;
+          toggle.setAttribute('aria-pressed', 'false');
+          $('span', toggle).textContent = '暂停小蛇';
+        }
+      }
       paintSnake();
+      syncSnake();
     };
-    const syncSnake = () => {
-      clearInterval(timer);
-      if (!document.hidden && !reducedMotion.matches && !hover && !manualPause && inView) timer = setInterval(advanceSnake, 480);
+
+    restartSnake = () => {
+      if (!snakeLayer.isConnected) grid.append(snakeLayer);
+      measureSnake();
+      syncSnake();
     };
-    restartSnake = () => { if (!snakeLayer.isConnected) grid.append(snakeLayer); measureSnake(); syncSnake(); };
-    restartSnake();
-    toggle.addEventListener('click', () => { manualPause = !manualPause; toggle.setAttribute('aria-pressed', String(manualPause)); syncSnake(); });
-    $('.contribution-container')?.addEventListener('pointerenter', () => { hover = true; syncSnake(); });
-    $('.contribution-container')?.addEventListener('pointerleave', () => { hover = false; syncSnake(); });
+
+    yearSelect.addEventListener('change', renderYear);
+    renderYear();
+
+    toggle.addEventListener('click', () => {
+      manualPause = !manualPause;
+      toggle.setAttribute('aria-pressed', String(manualPause));
+      $('span', toggle).textContent = manualPause ? '继续小蛇' : '暂停小蛇';
+      syncSnake();
+    });
     addEventListener('resize', restartSnake);
+    document.addEventListener('visibilitychange', syncSnake);
   }
 
   // ── 9. Article Reading Enhancements (Code Copy, TOC, Progress) ──
