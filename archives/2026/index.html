@@ -17,7 +17,7 @@
       document.documentElement.dataset.bg = savedBg || 'sky';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261128b">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261128c">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" " data-root="/">
@@ -31,6 +31,7 @@
     <div class="wallpaper-overlay"></div>
   </div>
   <canvas id="snow" aria-hidden="true"></canvas>
+  <canvas id="starlight-cursor" aria-hidden="true"></canvas>
 
   <!-- Floating Top Navigation -->
   <header class="site-header">
@@ -159,20 +160,41 @@
     </footer>
   </div>
 
-  <!-- Floating Glass Music Capsule -->
+  <!-- Interactive Witch / Neko Mascot Companion -->
+  <aside class="mascot-widget" id="mascot-widget" aria-label="博客看板娘小助手">
+    <div class="mascot-bubble glass" id="mascot-bubble">
+      <p id="mascot-speech">欢迎来到 Nozie 的星海花园喵～点我可以聊算法或者施放小魔法哦 ✨</p>
+      <div class="mascot-quick-actions">
+        <button type="button" data-mascot-action="quote">🎲 换句台词</button>
+        <button type="button" data-mascot-action="apple">🍎 喂小蛇</button>
+        <button type="button" data-mascot-action="bg">🌌 换壁纸</button>
+        <button type="button" data-mascot-action="top">🚀 回顶部</button>
+      </div>
+    </div>
+    <div class="mascot-avatar-row">
+      <button class="mascot-character" id="mascot-btn" aria-label="与看板娘互动" title="点我互动喵~">
+        <img class="mascot-img-neko" src="/images/aaaa.png" alt="猫娘小助手" width="58" height="58">
+        <span class="mascot-sparkle">✦</span>
+      </button>
+      <button class="mascot-hide-btn" id="mascot-toggle-bubble" aria-label="隐藏或显示对话气泡" title="收起/展开对话框">×</button>
+    </div>
+  </aside>
+
+  <!-- Floating Glass Music Capsule with Real Web Audio Spectrum Visualizer -->
   <aside class="music-capsule glass" id="music-capsule" aria-label="背景音乐播放器">
-    <audio id="bgm-audio" src="/aaa.mp3" preload="metadata" loop></audio>
+    <audio id="bgm-audio" preload="metadata" loop crossorigin="anonymous"></audio>
     <button class="music-disc" id="music-play-btn" aria-label="播放背景音乐" title="点击播放/暂停">
-      <img src="/images/avatar.jpg" alt="专辑封面" width="38" height="38">
+      <img src="/images/avatar.jpg" alt="专辑封面" width="40" height="40">
       <span class="music-play-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
       <span class="music-pause-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg></span>
     </button>
     <div class="music-meta">
       <div class="music-title-row">
-        <span class="music-title">随风而栖的旋律</span>
-        <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="music-title" id="music-track-title">随风而栖的旋律</span>
+        <button class="music-next-btn" id="music-next-btn" title="切换下一首旋律" aria-label="切换下一首旋律">⇄</button>
         <span class="music-time" id="music-time">0:00</span>
       </div>
+      <canvas class="music-spectrum" id="music-spectrum" width="156" height="18" aria-hidden="true"></canvas>
       <div class="music-bar" id="music-bar" role="slider" aria-label="播放进度" tabindex="0">
         <div class="music-bar-fill" id="music-bar-fill"></div>
       </div>
@@ -208,6 +230,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261128b" defer></script>
+  <script src="/js/lumina.js?v=20261128c" defer></script>
 </body>
 </html>

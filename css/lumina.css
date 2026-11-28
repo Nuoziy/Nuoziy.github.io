@@ -259,6 +259,205 @@ html[data-bg="video"] .wallpaper video {
   z-index: -1;
 }
 
+#starlight-cursor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 95;
+}
+
+/* ── Full-Screen 100vh Cinematic Hero Cover ── */
+.cinematic-cover {
+  position: relative;
+  height: calc(100svh - 82px);
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 24px 70px;
+  z-index: 2;
+  user-select: none;
+}
+
+.cover-center {
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(calc(var(--cover-progress, 0) * -70px)) scale(calc(1 - var(--cover-progress, 0) * 0.08));
+  opacity: clamp(0, calc(1 - var(--cover-progress, 0) * 1.45), 1);
+  transition: transform 0.1s linear;
+}
+
+.cover-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(14px);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  box-shadow: 0 8px 28px rgba(18, 43, 73, 0.1);
+}
+[data-theme="dark"] .cover-eyebrow {
+  background: rgba(16, 28, 46, 0.78);
+  border-color: rgba(145, 185, 225, 0.25);
+}
+
+.cover-brand-title {
+  font: 700 clamp(68px, 9.5vw, 122px)/1.08 Georgia, var(--serif);
+  letter-spacing: 6px;
+  color: #ffffff;
+  text-shadow: 0 8px 40px rgba(15, 38, 68, 0.48), 0 2px 10px rgba(15, 38, 68, 0.28);
+  margin: 18px 0 8px;
+  cursor: pointer;
+  transition: transform 0.35s ease, text-shadow 0.35s ease;
+}
+.cover-brand-title span {
+  color: #93d5ff;
+  text-shadow: 0 0 28px rgba(147, 213, 255, 0.85);
+}
+.cover-brand-title:hover {
+  transform: scale(1.03);
+  text-shadow: 0 12px 52px rgba(59, 149, 220, 0.72), 0 0 20px rgba(255, 255, 255, 0.65);
+}
+
+.cover-chinese-subtitle {
+  font: 600 clamp(18px, 2.2vw, 25px)/1.5 var(--serif);
+  letter-spacing: 8px;
+  color: #ffffff;
+  text-shadow: 0 3px 18px rgba(12, 28, 52, 0.55);
+  margin-bottom: 12px;
+}
+
+.cover-typewriter-line {
+  font: italic 17px/1.6 Georgia, var(--serif);
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 14px rgba(12, 28, 52, 0.6);
+  min-height: 28px;
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: rgba(15, 32, 55, 0.26);
+  backdrop-filter: blur(8px);
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.cover-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(16px);
+}
+.cover-pill-btn.primary {
+  background: linear-gradient(135deg, #3b95dc, #2563eb);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45);
+}
+.cover-pill-btn.primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, 0.62);
+}
+.cover-pill-btn.ghost {
+  background: rgba(255, 255, 255, 0.78);
+  color: #152336;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 24px rgba(15, 32, 55, 0.12);
+}
+[data-theme="dark"] .cover-pill-btn.ghost {
+  background: rgba(16, 28, 46, 0.78);
+  color: #ebf2fa;
+  border-color: rgba(160, 200, 245, 0.25);
+}
+.cover-pill-btn.ghost:hover {
+  transform: translateY(-3px);
+  background: #ffffff;
+  color: var(--blue);
+}
+
+.cover-scroll-indicator {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(12, 28, 52, 0.65);
+  opacity: clamp(0, calc(1 - var(--cover-progress, 0) * 2.2), 0.92);
+  animation: float-down 2.4s ease-in-out infinite;
+}
+.scroll-mouse {
+  width: 22px;
+  height: 34px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+  box-shadow: 0 4px 14px rgba(12, 28, 52, 0.25);
+}
+.scroll-wheel {
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: #ffffff;
+  animation: wheel-drop 1.6s ease-in-out infinite;
+}
+.scroll-text {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  font-weight: 600;
+}
+
+@keyframes float-down {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 7px); }
+}
+@keyframes wheel-drop {
+  0% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(10px); }
+}
+
+.is-home .wallpaper-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(18, 38, 64, 0.14) 0%,
+    rgba(25, 52, 84, 0.24) 45%,
+    rgba(238, 244, 250, 0.78) 100%
+  );
+}
+[data-theme="dark"] .is-home .wallpaper-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 15, 28, 0.28) 0%,
+    rgba(11, 19, 32, 0.58) 48%,
+    rgba(11, 19, 32, 0.9) 100%
+  );
+}
+
 /* ── Floating Top Navigation ── */
 .site-header {
   position: sticky;
@@ -1090,6 +1289,90 @@ html[data-bg="video"] .wallpaper video {
   border-color: var(--blue);
 }
 
+/* ── Interactive Knowledge Constellation (Skill Star Map) ── */
+.starmap-section {
+  border-radius: var(--radius-lg);
+  padding: 26px 30px;
+  position: relative;
+  overflow: hidden;
+}
+.starmap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.starmap-header h2 {
+  font: 700 21px/1.3 var(--serif);
+  margin-top: 3px;
+}
+.starmap-header h2 small {
+  font: 500 12.5px var(--sans);
+  color: var(--muted);
+  margin-left: 8px;
+}
+.starmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.legend-dot i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.legend-dot.core i { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+.legend-dot.algo i { background: #2979b8; box-shadow: 0 0 8px rgba(41, 121, 184, 0.6); }
+.legend-dot.dl i { background: #7a5ec7; box-shadow: 0 0 8px rgba(122, 94, 199, 0.6); }
+.legend-dot.life i { background: #c8527a; box-shadow: 0 0 8px rgba(200, 82, 122, 0.6); }
+
+.starmap-stage {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(ellipse at center, rgba(41, 121, 184, 0.08), rgba(15, 28, 48, 0.03));
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+[data-theme="dark"] .starmap-stage {
+  background: radial-gradient(ellipse at center, rgba(59, 149, 220, 0.14), rgba(8, 15, 26, 0.6));
+}
+#starmap-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#starmap-canvas:active {
+  cursor: grabbing;
+}
+.starmap-tooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--surface-strong);
+  border: 1px solid var(--blue);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  transform: translate(-50%, -130%);
+  white-space: nowrap;
+  z-index: 5;
+}
+
 /* ── Contribution Heatmap Section & Interactive Apple-Eating Snake ── */
 .upload-section {
   border-radius: var(--radius-lg);
@@ -1361,7 +1644,122 @@ html[data-bg="video"] .wallpaper video {
   color: var(--blue);
 }
 
-/* ── Floating Music Player Capsule ── */
+/* ── Interactive Witch / Neko Mascot Companion ── */
+.mascot-widget {
+  position: fixed;
+  left: 22px;
+  bottom: 20px;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 280px;
+}
+
+.mascot-bubble {
+  padding: 13px 16px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-lg);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text);
+  transform-origin: left bottom;
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.mascot-widget.bubble-hidden .mascot-bubble {
+  opacity: 0;
+  transform: scale(0.85) translateY(10px);
+  pointer-events: none;
+  position: absolute;
+}
+
+.mascot-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.mascot-quick-actions button {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.mascot-quick-actions button:hover {
+  background: var(--blue);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.mascot-avatar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.mascot-character {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--blue), var(--lavender));
+  box-shadow: 0 10px 26px rgba(41, 121, 184, 0.35);
+  animation: mascot-bob 3.5s ease-in-out infinite;
+}
+.mascot-character:hover {
+  transform: scale(1.1) rotate(-5deg);
+}
+.mascot-character img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--solid);
+}
+.mascot-sparkle {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--solid);
+  color: var(--blue);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.mascot-hide-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mascot-hide-btn:hover {
+  color: var(--rose);
+  border-color: var(--rose);
+}
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* ── Floating Music Player Capsule & Web Audio Spectrum ── */
 .music-capsule {
   position: fixed;
   right: 22px;
@@ -1370,7 +1768,7 @@ html[data-bg="video"] .wallpaper video {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 14px 8px 8px;
+  padding: 9px 14px 9px 9px;
   border-radius: 999px;
   background: var(--surface-strong);
   box-shadow: var(--shadow-lg);
@@ -1439,16 +1837,16 @@ html[data-bg="video"] .wallpaper video {
 }
 
 .music-meta {
-  width: 148px;
+  width: 162px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 .music-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   font-size: 12px;
 }
 .music-title {
@@ -1456,6 +1854,21 @@ html[data-bg="video"] .wallpaper video {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.music-next-btn {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--muted);
+  background: var(--blue-soft);
+}
+.music-next-btn:hover {
+  color: var(--blue);
+}
+.music-spectrum {
+  width: 100%;
+  height: 18px;
+  display: block;
 }
 .music-eq {
   display: inline-flex;
@@ -2088,6 +2501,7 @@ h1:hover > .headerlink, h2:hover > .headerlink, h3:hover > .headerlink {
   margin: 22px 0;
   tab-size: 4;
 }
+/* ── Mac Geek Codeblocks & Copyable KaTeX Formulas ── */
 .article-body figure.highlight {
   margin: 24px 0;
   position: relative;
@@ -2095,7 +2509,14 @@ h1:hover > .headerlink, h2:hover > .headerlink, h3:hover > .headerlink {
   border-radius: var(--radius-md);
   background: #f4f7fb;
   overflow: hidden;
-  padding-top: 38px;
+  padding-top: 42px;
+  box-shadow: 0 10px 28px -6px rgba(15, 32, 55, 0.08);
+}
+.article-body figure.highlight.is-folded pre {
+  max-height: 76px;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
 }
 [data-theme="dark"] .article-body pre,
 [data-theme="dark"] .article-body figure.highlight {
@@ -2106,21 +2527,84 @@ h1:hover > .headerlink, h2:hover > .headerlink, h3:hover > .headerlink {
   top: 0;
   left: 0;
   right: 0;
-  height: 38px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 16px;
-  background: rgba(41, 121, 184, 0.08);
+  background: rgba(41, 121, 184, 0.09);
   border-bottom: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
 }
+.code-mac-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mac-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mac-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.mac-dots i:nth-child(1) { background: #ff5f56; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.mac-dots i:nth-child(2) { background: #ffbd2e; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.mac-dots i:nth-child(3) { background: #27c93f; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.code-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.code-fold,
 .code-copy {
   font-size: 12px;
   color: var(--blue);
   font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.code-fold:hover,
+.code-copy:hover {
+  background: var(--blue-soft);
+}
+
+.katex-copyable {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+}
+span.katex-copyable {
+  padding: 1px 4px;
+}
+div.katex-block-wrap {
+  padding: 6px 12px;
+  margin: 14px 0;
+}
+.katex-copyable:hover {
+  background: var(--blue-soft);
+  box-shadow: 0 0 0 1px rgba(41, 121, 184, 0.28);
+}
+.katex-copyable:hover::after {
+  content: "LaTeX 复制";
+  position: absolute;
+  top: -22px;
+  right: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--blue);
+  color: #ffffff;
+  font: 600 10px/1.3 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 .article-body figure.highlight table,
 .article-body figure.highlight tbody,

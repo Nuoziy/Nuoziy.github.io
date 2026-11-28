@@ -36,7 +36,7 @@
     if (!success) throw new Error('Copy unavailable');
   };
 
-  // ── 1. Multi-Mode Wallpaper Switcher (Celestial Sky vs Wallpaper Engine Video) ──
+  // ── 1. Multi-Mode Wallpaper Switcher ──
   const wallpaperVideo = $('#wallpaper-video');
   const syncWallpaper = (announce = false) => {
     const mode = document.documentElement.dataset.bg || 'sky';
@@ -47,10 +47,10 @@
       if (!wallpaperVideo.getAttribute('src')) wallpaperVideo.src = wallpaperVideo.dataset.src;
       wallpaperVideo.muted = true;
       wallpaperVideo.play().catch(() => {});
-      if (announce) toast('已切换至动态视频壁纸');
+      if (announce) toast('✨ 已切换至动态视频壁纸');
     } else {
       wallpaperVideo.pause();
-      if (announce) toast('已切换至《云与海》静态画卷');
+      if (announce) toast('🌌 已切换至《云与海》苍穹画卷');
     }
   };
 
@@ -73,7 +73,37 @@
   }
   syncWallpaper(false);
 
-  // ── 1b. Hero Typewriter Quote Carousel & Starlight Cursor Sparkles ──
+  // ── 2. Full-Screen 100vh Cinematic Hero Cover & Typewriter ──
+  const cover = $('#cinematic-cover');
+  if (cover) {
+    const enterBlog = () => {
+      const target = $('#blog');
+      if (target) {
+        const y = target.getBoundingClientRect().top + scrollY - 84;
+        window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      }
+    };
+    ['#cover-enter-btn', '#cover-scroll-btn', '#cover-chevron-btn'].forEach(sel => {
+      $(sel)?.addEventListener('click', enterBlog);
+    });
+    $('#cover-enter-btn')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterBlog(); }
+    });
+
+    let scrollTick = false;
+    const updateCoverParallax = () => {
+      const h = Math.max(1, cover.offsetHeight);
+      const progress = Math.min(1, Math.max(0, scrollY / h));
+      document.documentElement.style.setProperty('--cover-progress', String(progress));
+      scrollTick = false;
+    };
+    addEventListener('scroll', () => {
+      if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateCoverParallax); }
+    }, { passive: true });
+    addEventListener('resize', updateCoverParallax);
+    updateCoverParallax();
+  }
+
   const typewriterEl = $('#hero-typewriter');
   if (typewriterEl && !reducedMotion.matches) {
     let quotes = [];
@@ -90,7 +120,7 @@
             qIndex = (qIndex + 1) % quotes.length;
             setTimeout(tickQuote, 350);
           } else {
-            setTimeout(tickQuote, 38);
+            setTimeout(tickQuote, 36);
           }
         } else {
           charIndex++;
@@ -99,13 +129,15 @@
             deleting = true;
             setTimeout(tickQuote, 3800);
           } else {
-            setTimeout(tickQuote, 75);
+            setTimeout(tickQuote, 72);
           }
         }
       };
-      setTimeout(tickQuote, 3600);
+      setTimeout(tickQuote, 3500);
     }
   }
+
+  // ── 3. Gentle Ambient Snow Canvas ──
   const snow = $('#snow'), snowContext = snow?.getContext('2d');
   if (snowContext) {
     let flakes = [], w = 0, h = 0, frame = 0, last = 0;
@@ -116,7 +148,7 @@
       snow.width = w * dpr;
       snow.height = h * dpr;
       snowContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(18, Math.min(48, Math.round(w * h / 32000)));
+      const count = Math.max(18, Math.min(46, Math.round(w * h / 32000)));
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -159,35 +191,232 @@
     reducedMotion.addEventListener('change', syncSnow);
   }
 
-  // ── 3. Floating Glass Music Player Capsule ──
+  // ── 4. Starlight Cursor Trail & Click Sparkle Fireworks ──
+  const cursorCanvas = $('#starlight-cursor'), cursorCtx = cursorCanvas?.getContext('2d');
+  if (cursorCtx && !reducedMotion.matches) {
+    let cw = 0, ch = 0, particles = [], animId = 0;
+    const palette = ['#63b3ed', '#93c5fd', '#b794f4', '#f687b3', '#fde047'];
+    const resizeCursor = () => {
+      cw = innerWidth;
+      ch = innerHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      cursorCanvas.width = cw * dpr;
+      cursorCanvas.height = ch * dpr;
+      cursorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeCursor();
+    addEventListener('resize', resizeCursor);
+
+    const drawStarShape = (ctx, x, y, r, color, alpha, rot) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        ctx.lineTo(Math.cos((i * Math.PI) / 2) * r, Math.sin((i * Math.PI) / 2) * r);
+        ctx.lineTo(Math.cos(((i + 0.5) * Math.PI) / 2) * (r * 0.36), Math.sin(((i + 0.5) * Math.PI) / 2) * (r * 0.36));
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const stepParticles = () => {
+      cursorCtx.clearRect(0, 0, cw, ch);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.life -= p.decay;
+        p.rot += p.vrot;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        drawStarShape(cursorCtx, p.x, p.y, p.size * p.life, p.color, p.life, p.rot);
+      }
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(stepParticles);
+      } else {
+        animId = 0;
+      }
+    };
+
+    const wakeLoop = () => {
+      if (!animId) animId = requestAnimationFrame(stepParticles);
+    };
+
+    let lastTrailTime = 0;
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const now = performance.now();
+      if (now - lastTrailTime < 28) return;
+      lastTrailTime = now;
+      particles.push({
+        x: e.clientX + (Math.random() - 0.5) * 8,
+        y: e.clientY + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -0.3 + Math.random() * 0.9,
+        gravity: 0.02,
+        size: 3.5 + Math.random() * 3.5,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        life: 0.95,
+        decay: 0.028 + Math.random() * 0.015,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.08
+      });
+      if (particles.length > 90) particles.shift();
+      wakeLoop();
+    }, { passive: true });
+
+    addEventListener('pointerdown', e => {
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const speed = 1.4 + Math.random() * 2.8;
+        particles.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.4,
+          gravity: 0.05,
+          size: 4.5 + Math.random() * 4.5,
+          color: palette[i % palette.length],
+          life: 1,
+          decay: 0.024 + Math.random() * 0.014,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.14
+        });
+      }
+      wakeLoop();
+    }, { passive: true });
+  }
+
+  // ── 5. Real Web Audio API Spectrum Visualizer & Multi-Track Music Capsule ──
   const audio = $('#bgm-audio'), capsule = $('#music-capsule'), playBtn = $('#music-play-btn');
   const musicBar = $('#music-bar'), musicFill = $('#music-bar-fill'), musicTime = $('#music-time');
+  const trackTitleEl = $('#music-track-title'), nextTrackBtn = $('#music-next-btn');
+  const spectrumCanvas = $('#music-spectrum'), specCtx = spectrumCanvas?.getContext('2d');
   const collapseBtn = $('#music-collapse');
+
+  const playlist = [
+    { title: '随风而栖的旋律', url: root + 'aaa.mp3', rate: 1.0 },
+    { title: '夜航星 · 慢速八音盒', url: root + 'aaa.mp3', rate: 0.86 },
+    { title: '晴空圆舞曲 · 轻快版', url: root + 'aaa.mp3', rate: 1.12 }
+  ];
+  let trackIdx = storage.get('lumina-track-idx', 0) % playlist.length;
+
   const formatTime = sec => {
     if (!Number.isFinite(sec) || sec < 0) return '0:00';
     const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
     return `${m}:${s.toString().padStart(2, '0')}`;
   };
+
   if (audio && capsule) {
     if (storage.get('lumina-music-collapsed', false)) capsule.classList.add('is-collapsed');
+
+    const loadTrack = (idx, autoPlay = false) => {
+      trackIdx = (idx + playlist.length) % playlist.length;
+      storage.set('lumina-track-idx', trackIdx);
+      const track = playlist[trackIdx];
+      if (!audio.getAttribute('src') || !audio.src.endsWith('aaa.mp3')) {
+        audio.src = track.url;
+      }
+      audio.playbackRate = track.rate;
+      if (trackTitleEl) trackTitleEl.textContent = track.title;
+      if (autoPlay) {
+        audio.play().catch(() => {});
+      }
+    };
+    loadTrack(trackIdx, false);
+
+    // Web Audio API Analyser
+    let audioCtx = null, analyser = null, dataArray = null, specFrame = 0;
+    const ensureAnalyser = () => {
+      if (audioCtx || !window.AudioContext) return;
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.78;
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch {}
+    };
+
+    const drawSpectrum = () => {
+      if (!specCtx || !spectrumCanvas) return;
+      const w = spectrumCanvas.width, h = spectrumCanvas.height;
+      specCtx.clearRect(0, 0, w, h);
+      const bars = 22, gap = 2, barWidth = (w - gap * (bars - 1)) / bars;
+      if (analyser && !audio.paused) {
+        analyser.getByteFrequencyData(dataArray);
+      }
+      for (let i = 0; i < bars; i++) {
+        let val = 0.16;
+        if (analyser && !audio.paused && dataArray) {
+          val = Math.max(0.15, (dataArray[i % dataArray.length] || 0) / 255);
+        } else if (!audio.paused) {
+          val = 0.2 + 0.65 * Math.abs(Math.sin(performance.now() * 0.005 + i * 0.45));
+        }
+        const bh = Math.max(3, Math.round(val * h));
+        const x = i * (barWidth + gap), y = h - bh;
+        const grad = specCtx.createLinearGradient(0, h, 0, 0);
+        grad.addColorStop(0, '#2979b8');
+        grad.addColorStop(1, '#a78bfa');
+        specCtx.fillStyle = grad;
+        specCtx.beginPath();
+        specCtx.roundRect ? specCtx.roundRect(x, y, barWidth, bh, 2) : specCtx.rect(x, y, barWidth, bh);
+        specCtx.fill();
+      }
+      if (!audio.paused) {
+        specFrame = requestAnimationFrame(drawSpectrum);
+      }
+    };
+    drawSpectrum();
+
     const toggleAudio = () => {
+      ensureAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       if (audio.paused) {
         audio.volume = 0.75;
+        audio.playbackRate = playlist[trackIdx].rate;
         audio.play().then(() => {
           capsule.classList.add('is-playing');
-        }).catch(() => toast('音频加载中或被浏览器拦截，请再点一次'));
+          cancelAnimationFrame(specFrame);
+          specFrame = requestAnimationFrame(drawSpectrum);
+        }).catch(() => toast('音频加载中，请再点一次播放'));
       } else {
         audio.pause();
         capsule.classList.remove('is-playing');
+        cancelAnimationFrame(specFrame);
+        drawSpectrum();
       }
     };
+
     playBtn?.addEventListener('click', toggleAudio);
     $$('.music-quick-toggle').forEach(btn => btn.addEventListener('click', () => {
       capsule.classList.remove('is-collapsed');
       toggleAudio();
     }));
-    audio.addEventListener('play', () => capsule.classList.add('is-playing'));
-    audio.addEventListener('pause', () => capsule.classList.remove('is-playing'));
+    nextTrackBtn?.addEventListener('click', () => {
+      loadTrack(trackIdx + 1, true);
+      toast(`🎵 已切换曲风：${playlist[trackIdx].title}`);
+    });
+    audio.addEventListener('play', () => {
+      capsule.classList.add('is-playing');
+      cancelAnimationFrame(specFrame);
+      specFrame = requestAnimationFrame(drawSpectrum);
+    });
+    audio.addEventListener('pause', () => {
+      capsule.classList.remove('is-playing');
+      cancelAnimationFrame(specFrame);
+      drawSpectrum();
+    });
     audio.addEventListener('timeupdate', () => {
       const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
       if (musicFill) musicFill.style.width = `${pct}%`;
@@ -205,7 +434,205 @@
     });
   }
 
-  // ── 4. Theme Toggle & Mobile Menu ──
+  // ── 6. Interactive Knowledge Constellation (Skill Star Map) ──
+  const starCanvas = $('#starmap-canvas'), starCtx = starCanvas?.getContext('2d'), starTooltip = $('#starmap-tooltip');
+  if (starCanvas && starCtx) {
+    const nodes = [
+      { id: 'core', label: 'Nozie 知识星系', cat: 'core', r: 22, x: 0.5, y: 0.48, url: root + 'library/' },
+      { id: 'segtree', label: '线段树与懒标记', cat: 'algo', r: 16, x: 0.25, y: 0.28, url: root + '2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/' },
+      { id: 'dynseg', label: '动态开点 / 主席树', cat: 'algo', r: 14, x: 0.14, y: 0.52, url: root + '2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/' },
+      { id: 'scanline', label: '扫描线与面积并', cat: 'algo', r: 13, x: 0.22, y: 0.78, url: root + '2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/' },
+      { id: 'cdq', label: 'CDQ分治 & 树状数组', cat: 'algo', r: 15, x: 0.42, y: 0.18, url: root + '2024/07/29/CDQ%E5%88%86%E6%B2%BB/' },
+      { id: 'graph', label: '同余最短路 / Dijkstra', cat: 'algo', r: 15, x: 0.46, y: 0.82, url: root + '2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/' },
+      { id: 'math', label: '数论 / 欧几里得 / CRT', cat: 'algo', r: 14, x: 0.65, y: 0.2, url: root + '2024/07/24/shulun/' },
+      { id: 'dp', label: '动态规划 & LCIS', cat: 'algo', r: 13, x: 0.64, y: 0.78, url: root + '2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/' },
+      { id: 'unet', label: 'U-Net 图像分割 & CNN', cat: 'dl', r: 18, x: 0.82, y: 0.36, url: root + '2026/11/02/unet-learning-notes/' },
+      { id: 'night', label: '《失眠的信》夜读', cat: 'life', r: 14, x: 0.83, y: 0.7, url: root + '2024/07/25/%E6%9D%82%E5%BF%B5/' }
+    ];
+    const edges = [
+      ['core', 'segtree'], ['core', 'cdq'], ['core', 'graph'], ['core', 'math'], ['core', 'dp'], ['core', 'unet'], ['core', 'night'],
+      ['segtree', 'dynseg'], ['segtree', 'scanline'], ['dynseg', 'scanline'], ['cdq', 'segtree'], ['graph', 'dp'], ['math', 'dp']
+    ];
+    const colors = { core: '#f59e0b', algo: '#2979b8', dl: '#7a5ec7', life: '#c8527a' };
+    let sw = 760, sh = 340, hoveredNode = null, draggedNode = null, dragMoved = false;
+
+    const resizeStarMap = () => {
+      const rect = starCanvas.parentElement.getBoundingClientRect();
+      sw = Math.max(300, rect.width);
+      sh = Math.max(260, rect.height);
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      starCanvas.width = sw * dpr;
+      starCanvas.height = sh * dpr;
+      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nodes.forEach((n, i) => {
+        if (n.px === undefined) {
+          n.px = n.x * sw;
+          n.py = n.y * sh;
+          n.phase = i * 0.9;
+        } else {
+          n.px = Math.min(sw - 30, Math.max(30, n.px));
+          n.py = Math.min(sh - 30, Math.max(30, n.py));
+        }
+      });
+    };
+    resizeStarMap();
+    addEventListener('resize', resizeStarMap);
+
+    const findNode = id => nodes.find(n => n.id === id);
+
+    const drawStarMap = time => {
+      starCtx.clearRect(0, 0, sw, sh);
+      const isDark = document.documentElement.dataset.theme === 'dark';
+
+      // Gentle float
+      nodes.forEach(n => {
+        if (n !== draggedNode) {
+          n.drawX = n.px + Math.sin(time * 0.0012 + n.phase) * 3.5;
+          n.drawY = n.py + Math.cos(time * 0.0015 + n.phase) * 3.5;
+        } else {
+          n.drawX = n.px;
+          n.drawY = n.py;
+        }
+      });
+
+      // Edges
+      edges.forEach(([aId, bId]) => {
+        const a = findNode(aId), b = findNode(bId);
+        if (!a || !b) return;
+        const active = hoveredNode && (hoveredNode === a || hoveredNode === b);
+        starCtx.beginPath();
+        starCtx.moveTo(a.drawX, a.drawY);
+        starCtx.lineTo(b.drawX, b.drawY);
+        starCtx.strokeStyle = active
+          ? (isDark ? 'rgba(99, 179, 237, 0.75)' : 'rgba(41, 121, 184, 0.65)')
+          : (isDark ? 'rgba(148, 184, 224, 0.18)' : 'rgba(41, 121, 184, 0.18)');
+        starCtx.lineWidth = active ? 2.2 : 1.2;
+        starCtx.stroke();
+      });
+
+      // Nodes
+      nodes.forEach(n => {
+        const isHover = hoveredNode === n;
+        const col = colors[n.cat] || colors.algo;
+        const radius = isHover ? n.r * 1.18 : n.r;
+
+        // Outer halo
+        starCtx.beginPath();
+        starCtx.arc(n.drawX, n.drawY, radius + (isHover ? 9 : 5), 0, Math.PI * 2);
+        starCtx.fillStyle = col + (isHover ? '38' : '1c');
+        starCtx.fill();
+
+        // Core sphere
+        starCtx.beginPath();
+        starCtx.arc(n.drawX, n.drawY, radius, 0, Math.PI * 2);
+        starCtx.fillStyle = col;
+        starCtx.fill();
+        starCtx.lineWidth = 2;
+        starCtx.strokeStyle = '#ffffff';
+        starCtx.stroke();
+
+        // Label
+        starCtx.font = `${isHover ? '700' : '600'} 12px "Inter", "Microsoft YaHei", sans-serif`;
+        starCtx.textAlign = 'center';
+        starCtx.fillStyle = isDark ? '#ebf2fa' : '#152336';
+        starCtx.fillText(n.label, n.drawX, n.drawY + radius + 16);
+      });
+
+      requestAnimationFrame(drawStarMap);
+    };
+    requestAnimationFrame(drawStarMap);
+
+    const nodeAtPos = (x, y) => {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        const dx = x - (n.drawX || n.px), dy = y - (n.drawY || n.py);
+        if (Math.hypot(dx, dy) <= n.r + 8) return n;
+      }
+      return null;
+    };
+
+    starCanvas.addEventListener('pointermove', e => {
+      const rect = starCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (draggedNode) {
+        dragMoved = true;
+        draggedNode.px = Math.min(sw - 24, Math.max(24, x));
+        draggedNode.py = Math.min(sh - 24, Math.max(24, y));
+      }
+      hoveredNode = nodeAtPos(x, y);
+      starCanvas.style.cursor = draggedNode ? 'grabbing' : hoveredNode ? 'pointer' : 'grab';
+      if (starTooltip) {
+        if (hoveredNode) {
+          starTooltip.hidden = false;
+          starTooltip.textContent = `✦ 点击前往：${hoveredNode.label}`;
+          starTooltip.style.left = `${hoveredNode.drawX}px`;
+          starTooltip.style.top = `${hoveredNode.drawY}px`;
+        } else {
+          starTooltip.hidden = true;
+        }
+      }
+    });
+
+    starCanvas.addEventListener('pointerdown', e => {
+      const rect = starCanvas.getBoundingClientRect();
+      const hit = nodeAtPos(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) {
+        draggedNode = hit;
+        dragMoved = false;
+      }
+    });
+
+    addEventListener('pointerup', () => {
+      if (draggedNode && !dragMoved && draggedNode.url) {
+        location.href = draggedNode.url;
+      }
+      draggedNode = null;
+    });
+  }
+
+  // ── 7. Interactive Witch / Neko Mascot Companion ──
+  const mascotWidget = $('#mascot-widget'), mascotSpeech = $('#mascot-speech'), mascotBtn = $('#mascot-btn'), mascotToggle = $('#mascot-toggle-bubble');
+  let triggerRandomApple = () => {};
+  const mascotLines = [
+    '喵呜～今天也在写线段树吗？记得 pushdown 懒标记不要漏掉哦 ✨',
+    '点击创作足迹的任意小方格，就能放一颗红苹果 🍎 给小蛇吃喵！',
+    '你知道吗？文章里的所有数学公式，点一下就能直接复制 LaTeX 源码喵～',
+    '“不执笔墨，便化丹青。” 累了的话，点右下角的唱片听听歌吧 🎵',
+    'U-Net 的跳跃连接就像记忆的桥梁，把浅层的细节送到深层的语义里喵～',
+    '按 Ctrl + K 可以直接召唤全站搜索魔法阵哦 🔍'
+  ];
+  let lineIdx = 0;
+
+  if (mascotWidget && mascotSpeech) {
+    if (storage.get('lumina-mascot-hidden', false)) mascotWidget.classList.add('bubble-hidden');
+    const nextQuote = () => {
+      lineIdx = (lineIdx + 1) % mascotLines.length;
+      mascotSpeech.textContent = mascotLines[lineIdx];
+      mascotWidget.classList.remove('bubble-hidden');
+    };
+    mascotBtn?.addEventListener('click', nextQuote);
+    mascotToggle?.addEventListener('click', () => {
+      const hidden = mascotWidget.classList.toggle('bubble-hidden');
+      storage.set('lumina-mascot-hidden', hidden);
+    });
+    $$('[data-mascot-action]').forEach(btn => btn.addEventListener('click', () => {
+      const action = btn.dataset.mascotAction;
+      if (action === 'quote') nextQuote();
+      else if (action === 'bg') toggleWallpaper();
+      else if (action === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+      else if (action === 'apple') {
+        const heatmap = $('.upload-section');
+        if (heatmap) {
+          heatmap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          triggerRandomApple();
+        } else {
+          location.href = root + '#journal';
+        }
+      }
+    }));
+  }
+
+  // ── 8. Theme Toggle & Mobile Menu ──
   const themeToggle = $('.theme-toggle');
   const syncThemeLabel = () => themeToggle?.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题');
   syncThemeLabel();
@@ -214,7 +641,7 @@
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('lumina-theme', theme); } catch {}
     syncThemeLabel();
-    toast(theme === 'dark' ? '已开启深色夜读模式' : '已切换至浅色晴空模式');
+    toast(theme === 'dark' ? '🌙 已开启深色夜读模式' : '☀️ 已切换至浅色晴空模式');
   });
 
   $('.menu-toggle')?.addEventListener('click', event => {
@@ -229,7 +656,7 @@
     behavior: reducedMotion.matches ? 'instant' : 'smooth'
   })));
 
-  // ── 5. Article Lists, Filtering & View Switcher ──
+  // ── 9. Article Lists, Filtering & View Switcher ──
   const list = $('.post-list');
   let filter = 'all', tag = '', limit = list?.dataset.pageSize ? Number(list.dataset.pageSize) : Infinity;
   const rows = list ? $$('.post-row', list) : [];
@@ -299,7 +726,7 @@
   }));
   if ($('[data-view]')) setView(storage.get('lumina-view', 'list'));
 
-  // ── 6. Instant Search Modal ──
+  // ── 10. Instant Search Modal ──
   const searchDialog = $('.search-dialog'), searchInput = $('#search-input'), results = $('#search-results');
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let searchData = null, request = null;
@@ -385,7 +812,7 @@
     }
   });
 
-  // ── 7. Image Lightbox ──
+  // ── 11. Image Lightbox ──
   const lightbox = $('.lightbox');
   const showImage = (url, caption) => {
     if (!lightbox) return;
@@ -399,7 +826,7 @@
   $('.lightbox-close')?.addEventListener('click', () => lightbox.close());
   lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
 
-  // ── 8. Contribution Heatmap & Interactive Apple-Eating Snake ──
+  // ── 12. Contribution Heatmap & Interactive Apple-Eating Snake ──
   const uploadData = $('#upload-data');
   if (uploadData) {
     const records = JSON.parse(uploadData.textContent), yearSelect = $('#upload-year'), grid = $('.contribution-grid'), months = $('.contribution-months'), status = $('#upload-status'), detail = $('#upload-detail');
@@ -538,7 +965,6 @@
       });
     };
 
-    // BFS shortest path from snake head to the nearest apple
     const findNextStepToApple = () => {
       if (!apples.size || !snake.length) return null;
       const headIdx = snake[0];
@@ -560,7 +986,6 @@
           }
         }
       }
-      // Fallback: greedy Manhattan step toward any apple if body temporarily blocks BFS
       const head = cells[headIdx];
       const targetIdx = [...apples][0], target = cells[targetIdx];
       if (!head || !target) return null;
@@ -621,7 +1046,7 @@
 
     const syncSnake = () => {
       clearInterval(timer);
-      const speed = apples.size > 0 ? 175 : 420;
+      const speed = apples.size > 0 ? 170 : 410;
       if (!document.hidden && !reducedMotion.matches && !manualPause && inView) {
         timer = setInterval(advanceSnake, speed);
       }
@@ -650,7 +1075,6 @@
       snake = Array.from({ length: maxLen }, (_, i) => indexAt(startColumn - i, 3)).filter(i => i >= 0);
       direction = [1, 0];
       step = 0;
-      // Place 2 initial apples so the snake immediately starts hunting!
       const seedCols = [Math.min(44, startColumn + 5), Math.max(8, startColumn - 12)];
       seedCols.forEach((c, idx) => {
         const seedIdx = indexAt(c, idx === 0 ? 1 : 5);
@@ -683,6 +1107,17 @@
       syncSnake();
     };
 
+    triggerRandomApple = () => {
+      if (!cells.length) return;
+      const candidate = cells[Math.floor(Math.random() * cells.length)];
+      if (candidate) {
+        apples.add(dayMap.get(candidate.day));
+        paintSnake();
+        syncSnake();
+        toast(`🍎 看板娘帮你在 ${candidate.day} 投喂了一颗苹果！`);
+      }
+    };
+
     restartSnake = () => {
       if (!snakeLayer.isConnected) grid.append(snakeLayer);
       measureSnake();
@@ -702,40 +1137,76 @@
     document.addEventListener('visibilitychange', syncSnake);
   }
 
-  // ── 9. Article Reading Enhancements (Code Copy, TOC, Progress) ──
+  // ── 13. Article Reading Enhancements: Mac Geek Codeblocks & Copyable KaTeX ──
   const article = $('.article-body');
   if (!article) return;
 
-  const setupCode = () => {
+  const setupCodeAndMath = () => {
     $$('figure.highlight', article).forEach(figure => {
       if ($('.code-header', figure)) return;
       const header = document.createElement('div');
       header.className = 'code-header';
+
+      const left = document.createElement('div');
+      left.className = 'code-mac-left';
+      const dots = document.createElement('span');
+      dots.className = 'mac-dots';
+      dots.innerHTML = '<i></i><i></i><i></i>';
       const language = document.createElement('span');
       language.textContent = [...figure.classList].find(c => c !== 'highlight')?.toUpperCase() || 'CODE';
-      const button = document.createElement('button');
-      button.className = 'code-copy';
-      button.textContent = '复制代码';
-      button.addEventListener('click', async () => {
+      left.append(dots, language);
+
+      const actions = document.createElement('div');
+      actions.className = 'code-actions';
+      const foldBtn = document.createElement('button');
+      foldBtn.className = 'code-fold';
+      foldBtn.textContent = '折叠';
+      foldBtn.addEventListener('click', () => {
+        const folded = figure.classList.toggle('is-folded');
+        foldBtn.textContent = folded ? '展开' : '折叠';
+      });
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'code-copy';
+      copyBtn.textContent = '复制代码';
+      copyBtn.addEventListener('click', async () => {
         try {
           await copy($('.code pre', figure)?.textContent || $('pre', figure)?.textContent || '');
-          button.textContent = '已复制 ✓';
-          toast('代码已复制到剪贴板');
-          setTimeout(() => button.textContent = '复制代码', 2000);
+          copyBtn.textContent = '已复制 ✓';
+          toast('📋 代码已复制到剪贴板');
+          setTimeout(() => copyBtn.textContent = '复制代码', 2000);
         } catch {
           toast('请手动选中代码复制');
         }
       });
-      header.append(language, button);
+
+      actions.append(foldBtn, copyBtn);
+      header.append(left, actions);
       figure.prepend(header);
     });
+
+    $$('.katex-copyable', article).forEach(el => {
+      if (el.dataset.copyReady) return;
+      el.dataset.copyReady = 'true';
+      el.addEventListener('click', async () => {
+        const tex = el.dataset.tex;
+        if (!tex) return;
+        try {
+          await copy(tex);
+          toast(`∑ 已复制 LaTeX 公式：${tex.slice(0, 32)}${tex.length > 32 ? '…' : ''}`);
+        } catch {
+          toast('复制 LaTeX 失败');
+        }
+      });
+    });
+
     $$('img', article).forEach(img => {
       if (img.dataset.zoomReady) return;
       img.dataset.zoomReady = 'true';
       img.addEventListener('click', () => showImage(img.src, img.alt));
     });
   };
-  setupCode();
+  setupCodeAndMath();
 
   let headings = [], tocLinks = [];
   const setupToc = () => {
@@ -745,7 +1216,7 @@
   setupToc();
 
   window.addEventListener('hexo-blog-decrypt', () => {
-    setupCode();
+    setupCodeAndMath();
     const nav = $('#article-toc');
     if (nav) {
       nav.replaceChildren();
