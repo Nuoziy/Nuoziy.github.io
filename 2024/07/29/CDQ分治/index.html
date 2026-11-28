@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-bg="sky">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CDQ分治&amp;树状数组 · Nozie&#39;s Blog</title>
+  <meta name="description" content="CDQ分治&amp;树状数组, 一维二维三维偏序">
+  <meta name="theme-color" content="#eef5fb">
+  <link rel="icon" href="/images/avatar.jpg">
+  <link rel="alternate" type="application/atom+xml" title="Nozie's Blog" href="/atom.xml">
+  <script>
+    try {
+      const savedTheme = localStorage.getItem('lumina-theme');
+      document.documentElement.dataset.theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const savedBg = localStorage.getItem('lumina-bg');
+      document.documentElement.dataset.bg = savedBg || 'sky';
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/css/lumina.css">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+<meta name="generator" content="Hexo 7.2.0"></head>
+<body class="is-post " data-root="/">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+
+  <!-- Ambient Multi-Mode Backdrop -->
+  <div class="wallpaper" aria-hidden="true">
+    <img class="wallpaper-sky" src="/images/sky.webp" alt="" fetchpriority="high">
+    <video id="wallpaper-video" muted loop playsinline preload="none" poster="/images/wallpaper-poster.jpg" data-src="/bg-wallpaper.mp4"></video>
+    <div class="wallpaper-overlay"></div>
+  </div>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Navigation -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Nozie's Blog 首页">
+        <img class="brand-avatar" src="/images/avatar.jpg" alt="" width="34" height="34">
+        <span class="brand-text">
+          <strong>Nozie<span>.</span></strong>
+          <small>不执笔墨，便化丹青</small>
+        </span>
+      </a>
+
+      
+      <nav class="desktop-nav" aria-label="主导航">
+        
+          <a href="/" >首页</a>
+        
+          <a href="/library/" >文章书架</a>
+        
+          <a href="/archives/" >时间归档</a>
+        
+          <a href="/photos/" >画廊</a>
+        
+          <a href="/about/" >关于</a>
+        
+      </nav>
+
+      <div class="header-actions">
+        <button class="search-trigger" aria-label="搜索文章 (Ctrl+K)" title="搜索文章 (Ctrl+K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+          <span>搜索</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="icon-button bg-toggle" aria-label="切换背景壁纸（苍穹画卷 / 动态壁纸）" title="切换背景壁纸（苍穹画卷 / 动态壁纸）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg>
+        </button>
+        <button class="icon-button music-quick-toggle" aria-label="播放/暂停背景音乐" title="播放/暂停背景音乐">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </button>
+        <button class="icon-button theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
+          <span class="sun-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
+          <span class="moon-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
+        </button>
+        <button class="icon-button menu-toggle" aria-label="展开菜单" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" aria-label="手机导航" hidden>
+      
+        <a href="/" >首页</a>
+      
+        <a href="/library/" >文章书架</a>
+      
+        <a href="/archives/" >时间归档</a>
+      
+        <a href="/photos/" >画廊</a>
+      
+        <a href="/about/" >关于</a>
+      
+    </nav>
+  </header>
+
+  
+
+  <div class="blog-shell" id="blog">
+    <main id="main" class="wrap">
+<nav class="article-breadcrumb" aria-label="面包屑导航">
+  <a href="/">首页</a>
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  <a href="/library/">算法笔记</a>
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  <span>正文阅读</span>
+</nav>
+
+<header class="article-header glass">
+  <div class="article-header-top">
+    <span class="kind-badge ">算法笔记</span>
+    <span class="eyebrow">ALGORITHMS &amp; DATA STRUCTURES</span>
+  </div>
+  <h1>CDQ分治&amp;树状数组</h1>
+  <p class="article-description">一篇受密码保护的笔记，解锁后即可阅读全文。</p>
+  <div class="article-meta">
+    <img src="/images/avatar.jpg" alt="" width="28" height="28">
+    <strong>Nozie.</strong>
+    <span>·</span>
+    <time datetime="2024-07-29T11:05:28.000Z">2024 年 07 月 29 日</time>
+    <span>·</span>
+    <span>—</span>
+    <span>·</span>
+    <span>加密笔记</span>
+  </div>
+  
+  <div class="article-tags">
+    
+      <a href="/tags/%E5%88%86%E6%B2%BB/"># 分治</a>
+    
+      <a href="/tags/CDQ%E5%88%86%E6%B2%BB/"># CDQ分治</a>
+    
+      <a href="/tags/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/"># 树状数组</a>
+    
+  </div>
+  
+</header>
+
+<div class="article-layout">
+  <article class="article-sheet glass">
+    <div class="reading-toolbar">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg> 沉浸正文</span>
+      <div>
+        <button class="type-size" aria-label="调整正文字号" title="切换字号">Aa</button>
+        <button class="icon-button focus-toggle" aria-label="专注阅读模式" title="专注阅读模式" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 12h8"/></svg></button>
+        <button class="icon-button bookmark-toggle" aria-label="收藏这篇文章" title="加入本地收藏" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button>
+      </div>
+    </div>
+
+    <details class="mobile-toc">
+      <summary>文章目录导航 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg></summary>
+      <nav aria-label="手机文章目录">
+        
+          <p class="toc-hint">解锁加密文章后显示目录</p>
+        
+      </nav>
+    </details>
+
+    <div class="article-body"><div class="hbe hbe-container" id="hexo-blog-encrypt" data-wpm="去你妈的都说了没写完了" data-whm="抱歉, 这个文章不能被校验, 不过您还是能看看解密后的内容.">
+  <script id="hbeData" type="hbeData" data-hmacdigest="4ad59a0c2aa1a46f526c1a0d0226bcbf6a0f78c27e0f6a41a19d0eda740afccd">1d2afaa8eb85c7bc19917b06306dc25500dd1f8f1b385228ceed6a12bebf3690fb1180a612ffc058a394991fcc1ee9e43bfc8fdf492712a2c821162bf5992826739fc45a4616415d5052f8b136984f04820ac3709b2ac1c19b8f0cb8ad4517a185294bb8289f2e99ba200c6d39c6461dab09a73bfe26b91f5f22a07f0a331d70b12bdd0ef31d95994cb6a240dff823140e1931178e548f9f5be0751890b68947976dc762788f0e4deb057fde43dfba60c7c1c7d6ae2473d96073f0d146b4a173a8eb4bcffea731833485b243088cd408cbb95fc3459b4efb09ebb4b9c900a5093a68c120db2b331a8ed3ade04338f816a2c98f570e656c53e3a512784797141afc6650d6fe5975b92ca118df32a0ba861e6e2d8145af7a69ec9aed99470f5db61d8bdb3d7af9d839dc155bcb220f47416c7827db6acba5c80735aed730783c64f2f0d381439cb6518938409ce878b98485c7c818815dc48cdae0c01ee9b9f30c84546d018e3b7518aa0a1e3ddb89c62e4a84a0410fcedaa52e15a7164a24f8cd0b3675c86d6ed65edf379b4afc10717416c623457195a459c552901e0e616c21b60e71630fb955cd781adc7f0c53eb619011720fc037f5d7add13f9a0cc81fb6740a4b520e408f18c8c6dba19d2879be903883665558d61fc7ffd29918db1619e0b0d0d50e542c8d300e95666d53f194bb8265f518eaf846be202f90330ce34afd614e70afdfcbe6dc4dff11f82eb9b2e4925df0b3a312e34ab320e7400b6c1c6df1361ad7ab40baee430e819e707d976e86e70acdc4179b354e337b177da924d9a9826261c433ac13a2ef5d567a68a81d68da7f8c4830e144b5b3616783a0d9e69cdc1f3b6c15c54a6af49901ebdb1e11e3e49fc7887891ba413a5f3788745d37c577b8483bc55d845df33b02a803bbc111060076c7278e82a463851256369ce4685c4c5c2ea52de6e6a4b082edb764a4e5beadaa462e35decaa2c581eb4066a296406a188aa988cfd196d008459d8d3c6bda677a89b1024f98549e9e4a8a4c6f5942b8863c91017c7a08c410765f51a8d725ce767c44547d050afa0a68d37a93c78ce9cac1a9d190cd2cfef2fc078e05d64f5615a438707e19eeabe0739a7cea714302b32c5e36e38844df07afcd3f881e24723aad2a7f14573dd0eb79d9a2f3a7c5a2a312a41dff6e14aa07d4e35d898dd47a952181812b3a45a11b12f045ad4e0964249e0411bd7e380a429b6bd2e496ae3b19a124fc94324e8a7b82efab1ecdd5ee38264194d1b16142fa7d024a32d1a45b8067725d358e9e7f0a6b0a73c0cef0b0ab7409216de68f39f3525bbd2123a63c88bf834651209f06bbf94879265cc61de5ed78216fc2d7cbe65c543761a089155d66931bf1168976975831948fefc397aad36d16badbc5d558494eb311f6cfd0672d6ba4ae7d17801297c72d52f75f91f90ec391f5222fcde5fa8070e379bdf74f51455dcf8c8c0972ce8bfd4f3eebca14c0da85bf4ee8ce31bb243ee07b9a7a903dcce54693b1032e4ccf249920e805d195f730a230698e020787c461ef4870ed8f436725071752255d4135648a4bfb553a7b2638445ad51df976531ba35602345009edd112dbc788581cea207040ccd344092421d632e19dced29172f6136e995bd900c0701638cb3dba13fe83dd4d1ea714e46c09db8f5981d10d32746c15ff059b2ee8f0532346483f4ff8dcbafff7f3de780d208704ccd23f820a9513c88b7a98e996b7223d5f41e74a1e420f6803bbfd09d094bf6dbb609ad456a069b460eaa6b22c53f98f69a3fec85503d6e0d6d6922eb0d7599d8af65f46a4d4f06f05b4fd8fe6ca17eaf9bd84c91ec101a1312125ecfe2374cd2132a61eed5b036a072304a4399b1fe7e4ffe7f08a29f7f9299de7591c1d0fe3f15094e482f64de9bc3d1dc6c49853ed0bd7d71dc38ada2f97c4086be10350d21059e4cece79afc9fd4f9ed403520ba3a57de83a4b3064316b157fe594cf5e6fe18d98cfa59a863467eaa42fddec094b6fc3741501ee7a5e8d74cecda9df777af48a72e02fc946d818621dc345b5cb9459864e8a65cf70604a849dcaacf0f7181162777affd92d33762efb89a20a20d61d53bbcfb4a802652a5d490372d11c26d116ac31461b29156e532f9074db1881d9a2d28ac1daefe56fde20508a9506da15370312436f10b42ad3654f8d842587f6d4ecc228abf698c455be15a3bb4d1aa94def386b0ef43e86d341d4bd3e5fd7bb0638893f0a37a151ba112f3be314ef808009f1c576a9d73e83cf21733b24cb02be3e0e1f7d1daede16ab236737426ef28bd87d5c9479a34492ddb326c749c119d7aff7b30662006ae60a5c4d955d3b71fe8062d2302f33cc7cd33f1f1a5d09461535994ddea24d199a5c715f5bcfbbae2afdf9d20f895a136cdece98f08c8f4235c3f261111f24f3631fc7e0e9aca320d24f5e32a9df3189adbc0c59c935e440f75bb9582082dbade11f55491270c306e70014a8c1ee1f44e3509ee98e85eb289bc8539a9bb8f4cdffa0d7a75881a7a6d17c5bb84fce5e2e6c8b4446a59920ff8d6f943fec9416c6439ccb9ecbc7898cd42f0e805bcff5d00b06d64f5ce1f36f8b28fbd5af928562897b42a24202f62c085068fa25a37a2241190fff5b3e47cb171330f170653fbb973a925ed39dfad43b74d77bf7f43888da1c86abf6ae709dd2a33397cd5cd7f2ce43a65ff86f9c9d7d16979e100fe20a44e39a8f1cba3d64b926a7bdd025bbb8522a74bed8364eedba55919065dd7107ad3d73435693edc647b9e21cadd8b78bb6c702401ddccb686e8245b660083d9f07cf4379c1adedcbbca233247d61315f0816d6e8fbdca224728573262e131b098b09ed373b29408ca6f76b5daa8dad46f1d0f1658aed74decb6c71921f1f206a53af98bfb0d9b5193a0f37569df33de0379b2bc787ee929b12e7292b0d939fc2cc6cdb2ced8cf54d5b869bc232903532a0049fc9b21ef2033161ea8aea19545887fb9e4cb508463b3d3cb4579c7ad47b92ea471ba3327ca97b1ec2ce07b18eb3700712d1e320dee44f8526174d3914de528728149b0c5baa5b30793e8113fdca70cf69f107c367f5920bf1211973b0be307754dff1ad82c00be05868cfa55b43830ea70a2e739110c5d1c95ca58d92a24da803ca03be39f1711b7b629c7c9d9af3a6fca92a421872dd681cf58866a51d0b8d067150b95c7da0cd6821356e223f8ccd37bef0e843b0c769384b8e4ba16e3174c9ba809c959e83c28f2edef80c1da65cc0b393236b4cacf981509e2c3a9f590afe5d9fc8b28211ef8bf0b1e0eed0a8b756df909265358b9425c7b367d4496bdc33ad93c385cba7ea8d722482acdbe025bd50532acc30b49fed0eca54534b220d7c0058294918c6368cc942c073ef9a6a27b1454bbe52fe3ec92523b42afd46d57d69644259f15b04913d90911f8eb82450bed58d2d42ed4bed8dbe56295a8f4725999d9286cd6924dd76981cb8c5b9f9c3d1a02e1f76a2c780f76d9e030e37092396c3a077c4d06eaaa8dfeb16591b17ea7bfe40cb436395ee82b2e900679ca5963eed9ff754a7b435ab95b717e35cfa0e5576a5aa3d841f1aff5ffb865b2abf297ccda81efb1714cde4363669cae1f4d0fe09535f1fe6aa3be5604bbe4c0d6d2a82e88abdb6e6cd1d1dddac21d7309ebb68cb758f69e2dc5045a85f0027b50dc8fdd46691a996e6d1f2f50bb3f88c9af9bf3a386b96e693ae3a37123253d99403c2efe2c90bc60fbd3aee1091e62b4de8dc5222037eddb95a2e4cb8fb9fafedb9e9371ee9f0e8b4c06ca15d3d98ac55c1194b7f851b835df0eaf6f393519af448f7b62775b34c2be21c6825ef8b0c19703612e68e1500146a66d30a0ad906abbc0c46ad24b11ce622e935d2f9ad957593ea5fcce2220e4206224c7dcebd48c6517f91c58521aa58c3c9cc64145ab4583270292e9c69265ee290a092372a46295f7789866ba818a28e19032e1db2c2d1d9df518bc1f669fb8d470e2bc41333d6b99998e329c0c06a7991bc73f49439028ee528612600cccea849f1c2a37f00ac36a51af218b8f1feed47b4599d1720732388ff9fd1cae4423315641bbe949c4bcb8e3ebc1cbe99a1931c24566985ba78f8ed2f42e97075bfb92d77a559463e245b890c7b5931186eccc01e755deff1d0926bd8b5a60008797a4af6420f9e28811b8dfc5121373dab36970776722c9a555c6ae7dc193e7bc8e60bd306e074633ec1afb21db7acf2bd2d7301b1894d689c4c575393eb87f2ef3edcb9a2cd15e4bf18d669cd17d665017e7974ce21f41e05beb24a83c8beb0b05fc8941744ac4686182508196a99ea6c30ab37b38df6218c022d117045f0d22039625731937c96f986fea6ca79f866e971983115363a66c81a8518918e95e24d4788a0cd7466826018efbac286c15752e01e49fc31f42d28a3a6de1dae0d0dcd066a28b769f0abc7fe5f321b94f4148645e17d28fcbdb5184a894ed29169530e7c3df5d16afe599cb74570e41ca57b1227da9b7cf0cd1f72e7537feb9befb1d6e0017e491c004b61183313da516be1524a2450b7385150824363c640dd7bc272af3ba7f41904f6ce8fda5abf65621d396d3703afcffb91c5ebc8783d9369ac4d4f0d3c226d17813a9d1897514187b7bf5ab2d6e198b9639b6749918dd14ec1c7258dae43d316384dc7bb27d2842b6cb5af2f46b1189033f950bbebaf6cf7b208969e3d13348a304405ee7d9243b381c5167e54f05017e432d30002913d78bad07083d8d67ec407471532016a263328213b6e8ba6b081da544b0be18a201f85bbf8058faf26295ca35cd0c08def7fe470d72f5b5ac27e7b853311507b853e323b3858a40467f7bfdf423e83c4f38348c2838bf21af40ab20f042b06dfb2bf9c2ae85589eaa68fc4714cea8102159f02480204780427302a986e9bbd9ca5ec055fa30e91cebf677c66fc2a292424fe650319b9725691b97a8027198c5140e196afbc1011373da15b52f8a1138e1bc6ea86373925fbccdb8d0ff778ce4c7ae1c0177f33c0a1a5f3b939cc42ff13737f0ff08ee6552a35150249db8c3a835ab54f906173fe7f9324f3e5181689b9eedeb528cd3e37a48fbb17f507dfb97ec63bee34d567bf27710028d027305b9f48116e8ab5995530b30edf3e3bed2f2d5e2ddfadd19d8920f0be374d3c5edf5321305320b51f8a8a8af035fc1702a623f74063063f763cdc246d7edd4381c978b448a60654706d56d94788cb1939b128236c5c658696688fd440e1debcaa1829061b41511dde1faf644dd735f1da153481b9eee728fafc169fa712f32cc75edcca5a3738cfb156724c786df2bc0f7e9f5b0066de666d15749590a6cc3fd51ab68cb61c1bfd0716f5d2676b6539b12445c07ec4afda223e74f2d1f2d081dfcd9a141396bbe406d2db2be66f73efc8e5c3592849ec77648820a4c090f04277c195c25580ca65ad1bb506b2bae28cc6f2b82de08a6e4f6022db1a064760fbb5e194fcec7b416f057c10e47423b3cdfbc9ae0f9121e9d78589ccada5f36fc0354ad9e3d6c2508668c834636c2aaca2b2513bb6325c51bd92339e40c8f1658afd7443bcdda405c4463ac1f6046b777712d73d67cb18777b7794e266b7c0f058cd23bf3ddd57ece0be12a0351e6906dd527df7972cff6ed7467a9469b7fc28512a0415273d0e57a944bffb27c08a8b93e49365e09943b193a6cabe0fe5a35ebb83765502b148eedce732f55b37f50310973fb04741f286b6d22e277c09af87696c69f89b7b3c80fdf3b26b2a488457c11f88b7034feaf97a6faed7df11d889fa6ac366bdfd26d96833062e5d48fda29faa46331065d1772bb64b2e5b6907824570ccf85b8b342f84abfb4027328f4b58a498173b06b1236fb377d65ffe331228fbb14fa63128790cf9fc51e44c38112248e8b9a7b23c82e65a1c0f324aa3c930f6adcd70c8ddb08c5c3085065d44d7fba6b6788cd62dc9e8ec6e5ed2e68b174d205f006606eb9511ecbb5e47a4a65eaf4b9932a043640b6a9100a0bd2d4debee9d283136244ad6aec3576ecb0ddc180175cf234a3ecc643b6e3940b074cf2c0d12b713613b3de19de30bebac6dacabe81a676234e743447dec144e210226e971b0b8b38e1348f48b6adc877771e1c768ba8769f4fe9a01173c84a1df98f965ad29f99e56efe5d6ddfa3152379a4b757c7cea6fd0ea19132ffe389f837b88c48d512edf389615949885c30641efdba63fe1a81b6f2750ea0a1f94545d37e793150ad019c4951850129c85f717869c133ff564414d71598a0f331c4f6b8a680919c45ff84c09904172e43e0031500f647dcf028190d193abb6785204143e2c5dac27ae9f0dc79babfc06ed685a87f0225a980bb23ad58ea9a0d8264c9be3f83b662bab73ff2d5e9418d14cd6cdd82f4a619a3096864e96fc65ffdad123e5b84761f9920f340abed52a76d23704f44a49b5159b53f39c0e99506fc8887ac15705a22a56fa48e966c2098ec549afd769033ae6d0ddcdd52ddca22c97313831ed09b256ab0655e5f3e5b5744cfd736b40d7d94abca49bda62f7c037f264b92cdf478ba0739336de20fd6a3b2ecf4d0a7579ac9688f80bd3bcb32a590f115cb3d446feb45cd96509663f958f5a756aaa5648ee2742e55bac5bf7c4ed8e2e972e6ba990e40e53f40ca6185bf6ed321d7752d1ecd39198aa51fbdacdff7c7c8a53e1827567573b69228a2440d8e6842fd2a41bb601c4c0dd8938132e5256621bb2207a8094d7040043ba1ac91cd797d848d2416ad61313b52eac4f705f16acb050da07973fdf2c421ef45f685964edbd7f6e528ce9fd7fa05f186156bebee44c883575139d64decf49c3abd780b00eb22baefc2e03879b64535ee9877f60801ebcf60b180dbc70e1a21af6ec60e3b60dd3960e4f5bc5c3202e7d3547e82435ac5c32cee009a52168e046f868843328f17975f81f247fc8fc0000dbf12dcf0ed53719fdf075c00067ba05a8c88570e1b3564d367940a7cee85b9cfc31f8f20fdda3c352409ed4ac28c0ca07a8ff9f37f200bd0f7ab1ec0bdcc748c4ff7e49440c674bc1fcd9dc1083ffffbe5d74e4da0f06238a31ff21541e29c03d49a25186073000e8dfbfc0bb173ed43ad71854c883bd6b03585294af86ab8b154b84caa65b50a88ce11c3062e754734c5f671caf3a3ac30a976be428cae66b1fa66b953a3802ac4ada5cf2c8540b3c0b23d0d8d89b75a4b5bd323d91af1bd587e36cc5b4a36be0554841b507fe26661e6d0ba8425c767f37cf01ebe1059f3973592db14d0328c3fd0287c7c98029182927347e0e434798ac32194ecccafe9946cc7a715ff6368825e292099ca6057acf3ece01a67118802502a8b60563113dc202e4d0a24599021e19ff5bc0abc34ffa873eaf8bff4d354697b26861c0565d3db8f4b395c8d2931f900c5c254a715dbe49647c1cc08171a6b7efe7b7c6dd86b357fb0bbe09b42c1fde31d4ea853d156ab081646c3789900980e1dfe3ec1eb53b3332c150428e558c4f6797417e0133cd673098aafefbd43222b8270b3bb2ca87aa24caf84b1394a1421d1de13d1c79cb079b5e7b86523c541d9c3518697c3e4a2b9574daf0c448f7e3c18e6c877a4964e89afb04d8695cabb96c001e42a5ff97fc517af34681a7f821e45f132f9e0c81a245e5d7674df9964103b8a0e1ad93834435e1057da938dc18d9fa7497e3415de61296f6bc0c94e728534b6468a483dbff389424dd46d01a8c3caf94e46896f38bac9504df00eed14cb5f5d8a42b9e4b59adcca7ed25b087b77e613716bc0448054e655b1b2af8c56331f217ef425d42c0022aa702ec9fc6b5fed1427db9952e8ff93ab510dd75ef2d38f45818eb46e46703e98ee7b4c0b75b824f41d2e9c5a43c0e83b8571bc49608fefee3fffaea3e7a2bcfce9ce59092d70ad2600cbd6f2a50b4b5fc457efb77440e11df5a5e534657060ea6b32e0d5271201d751f7252889a5a6762020bc4b05e61e0fa21725993f772eab5227a86bdfea8d58ad21212288a089acfc84247155317e19b41d31185f4e7145953c107a7abc9bead039157595bc5ae1e2d3243f23d540c2632c70a3e30960adecddcc08f73942be5bd0fd8040f4f68d985afee2a16908072cdda489b6656cac261bed1496cb8a4c3e139bc283b67e555d7c75cf70d5865510eb7f26efaa284ea441df9070d2ace251b905b1c26e7f791345a39ddf41f5afa9a9747f9b033325fd519dda875c0ec77a85c985d7662d8eae8e4c7f486f3855be0cd221791c550f98281e8692de0673d9b8c032aa5ec542866950604fe787f3af556ab26963f8007343917d79440aa7f1d4360fffcd48b25407305569a846965902016c9fd68f59d6dd8f027fb5238a9277309d0c992920f9e5ad2cc092f8d8f0fdedc6da91c48545f099c9934c7593fadd0c3b9ca74eb639e668c6be821c0902b916f00b5a5c94bf3789d7c98956c66b16c053f70c9d868b060d7eecae1fbdee29da061b4af568ebcca70469d2feed7881ef373981553ab80bfb93472c455289c6c32a18e6653b62bc1fa735f54f628efd3917e8263d92327e7a453e15d2474e716912e99c401c964703e92ca4ccfa76360d3f21bd9df2eec1b81462c625f14033ad354b9980dc0a4dcdf7fd4c6f4a9ff19870f8a845a60b70d65114a95bfb72e31ed5f1f2890dfe8416edac81256c415bb45f1cbb9ca4f92341e1c3573212ba63b6edb7d4f7742475053dc7748216376eabe370738bb46b7ba92f2a702971f72356c641d517c4d6ed8b7752ddbe5353c659e5087e922b28456032fd35bf5275f59125a6c8fd78deb0003e3987858cfdafc8ed84f230e14e6b55169730a3e2a88467bb2ef0f69d3bac6c53485e887e2815cbc6446a858ec85c48d4c523cfb286a931a2fd02a90219c0a51c06bbbb9f556677ea7d552708025a6c985e6cc23e64d6b8b0a9587b9915c9aca0fd92ca9f2ec77d3a95632dff0b5287614b3c502abe4a234416eb3a4751fc6a08e8fb2923f68bb1ee64a824f36f37c12513fc80f51f3137b8fc10d2088fc82b56d4ea733acd2e800afbda70dffe42f67bdfa6b2bac1e6cf5a3c3b59ccd142561e9325cfce4ee0185907a024fe254dd49e8fd331a42cc15670177fb21e51c16343041e8c25ef556e2ba5458ddaf1fe0fc4f9c6be16a3ee93301fef0948caf491fe14e5a71dbadf67502a1001e8d610be3657333f0826cd7c6a18174da7d48d3394ba2695b0a981d8a681b1f6ef0159d43ad7d9e60d314c0e3a67318f99110edab5cc0f1d51e40c27bf51fb230e6539978e251afc152cfff5575129a2f263b3837ed5b93e3f6e0acc73a6f78072b36d61eb041f9978c57898be860cd57946a5143fd92acee43827596450e1a0a5e03d614c455cd7108bbab9dbbf9440c54eeec6b3e398f73da5c5f2501f7167fccdd590b6721fa134850939667754b6f565821e14dcbdfc74c2be55a8598efab7f9e4e3fde7d40b4429c7e149e8ce36257b80ebc395cbf6b04859b872b290795fa46d57ee1c84bab7064bcf371d64d6d7f7030b98a56715f921050f9cce0c19daf5ac8f0fd4e1268c4e1568b79aa3a2e405da376d06d70e5907ed9df80c53cbe9fda7a507161c36676aa7a5b36a6729aa8a354ff62dbc94423384e0ed48131f5d1e0c7c89ae4ddf22bd4b61d808047e8d5002b883b9cc77deec40f1e9cca77809866422b93ae677c4212ecc7aedc948d5255aac6609950abadd1e5a5a7eef437a6b0e3ff85058e723950045751bfbc166b83bb9cd2684e36e3a1258c5ce538b3f8f54d31fde54dbb61d07e20b64ae1c567672314278d04663f6a3b9ea2204c779c5698f1fcfd704884d0b4f87fc5fbd7143e04feb4e81f0a1feecf79ce9ecc08bdefb891ede40c9a1450ac8d488ce63d569d37eca3af813e6e0ba1113b4b014cbd9dab4f4e498c169f6d7e6a6e9bd18492cb276af09ed9cdd96b06484b1992e0f7fc96aedb63bbaa60286f30312a1eaf3fce5e7f2918057fe4b56ea3814887243351f61cd29ebd28355bf50a7d642ab0d5c481bb0c74dfdb70b08723243bbe54e7d9362e5e012be6db2f100ecb8eba793801981075ff46df864530e0e1f02545251f4e1cd9fece53eee2eb4ea7329634036031d20dce05acd857d5c0a3a83c865eaaa6b49826fcbcc0885120daa09d6b9982760476d4728ab0174592564568d21236a530067041aaa190d2d9d7307a8f807d27add45ac20c0b62de0ed9b736c4e17b05a3f8ccd45fdc40b135c48b63a0e7f749e044edd06b040171b46f0fbf101019efd6ca7821a7979d152916002dc6df13419281d80286d2a54ea817452e83871f7c728707d53dff05a28e31fceee3961b2ef2020d899fbdf904fd945f96ee94907b79673ec0e14005bb1ada3c53b1bd81c3a42ce33581700f734fa5c5381c0f0e6b11fe8767b56d3d18ac5c48d253b298edfc434155e7a357ca037f9650ce8f6ea867e230543da1dc721c6fea0039da8f08591e7d9fbc9517c1b086c0d6efc2cb8ef0ff7c1fbd5402e47e92567888f78bf14215e84fbe3f239e3e900404fc6e01a33b7c3de2b555ff68e7d3dd989e3f11e718572c9fed43c8bdcbfbdb0ea3b2777e0bf2e23ccfb5ec63a61f4b4dba1f63e8eccb8604a2fa50b84bc6d3a0a6a49f90e980c217bc57bae8807f11fe96911b398be19e55184279e5e2a17e7625aa07ff88b834b2ae86f7bdad03ac6fec8b38af4a7bd2be69d783d036ff0bdaee14a721a87843f68f272193ecfd8621f6345fd890dd3de4d72698d9af15ff7d220206c42f68eb293750d7429a036169bcbb6a501fd5b9099863e6b2a2503fd08f07358c0950ea33e2fedd9951959ac700dba621943ef023e6963d083483016c9c940e631bcc54b953a209ecd1606853ad2e248214539fa5f5be5935c9b94f9b7111d6e0fb334af8e42037144876f286b672477abe3f6960d1cdb1c5f251b9d388494b11180157384d17b77d7b3ad7453aecb58078c3083c78906e408f31f5c11d89826f1f45bf98367beb715d0abfc561e652529b2bcd4498668a2ae884fd07058c4e64082bd6fc089b10120d9a7f4da95760831c0fabbcf873f0863e88b9c1bd66710d1128fb97563971cdc320de7b6c8a1217aede00ce670a6e1831dd3396b596e375d38143aeff0f575d10d361ea5eaf77788b94ca903148aa462aceae5c914e80a004065330b1a06cec1d14a01a6c33eeebc92d7bee6c808f6e008d9092d3d977ebfe4c9ceeb0985fb3caa6603099ebb515372dc09369bf3a3713cd6bff5634b998bbbbc67d2e3c1e2049dca08e9a635a6300d4aaa23495982dfa9d6a33accce423928d2da74137df636cfd1eabedcb88070c870d0663ee34002579bf771f1018931896db26e532b8c8a2e20a7521b2428dd33a7b41c0f088d3fee57503267edfccd540c1653686c54901fd29d16fcce019e808dddf1df35e7ec27c7b6dfdab78b35e00f738b695f3fa7e7ead06487f6ce0e4546f36003c44dba6374d67824e4746d7e1a79b9efc1ddbfda4d9fca67a73b5ddb2df79ad4a0f2852d3dc6b4656de2a4c91bd2ab544d834844284c422b15a5734333e1369ae3b6aa3e53319f15d43e1c5fec897d02dd0edd3e3bb3c4b019325897e9e0ce2b840abb6a8ffac28b80e7686360e0bed260305ebbbf766aeaae982c0e5565012d4177b0e836c8321efd3d82d142ce7646f4ab7896161d48c910aa24590cf923836694244225e061f36dd140283b9499d9776563f5f48ade2e76faa5b03790a412d9fd283579e8c4c52d3638b95e63837c68c4cd9d706cb1a2630807f550541ed60116ea5d4c753888360201ea8821beb0ecc9827573d4ad60b6b68a644cceb88d59115670214f020846b9d8e1a29494c258ebcb221eee14fc37ec24bd69a3872484c33567be3180af36257886c3e80dd48f546208e078d5092ea6eda81c7a017513894d58fb2d94989683a8a48134899617c25183f89f469706ec21fcc5d9c846625c2d312bd19dcc50e6a4828a4b22e2f905be7ee3984b5b37473c1a3b7faf7634086d5345616c8d102126727cc7ebca06df2184a5f9f36c03999f79f842b64124a02189b6f497d9776dd8c7919058f6bde287ec08a2e1e6557f31b0cb78661b8b3cf3faba3e7a535b41896696b89959a31c1a7d3fc1eadb71c975c9f794b2bf90b8aa51535b69e7b9246d20731beb5907cff67a1c0124adde5c23bd61b9a6006f36cbe9cecf40ee1e3b220e7f8c85590410854c097838856853a0888cd0efad2b78a33f1a5e0e58e89192f6e325130279c559bb43c6a19842df0d4abe61c0f6a8e59e66c849fcc59049fc44df59ac810f04e0862184c6f8deb6224a4a1806ff43aadf079d31cd56649fe990bf2bbe6e8d8ac38813608300203196ae0e8d47715c90d01c6b06ec6160d44c30beba0892bc31afeffdba53e7a37542ea0edc8c2a70a1c06e858824537804f6aefeeddf1d97d488bec3a3c29d385fb3f695a70b21b87c0e564eaf096c567fb7191316d5357b23acc9036e7fde3fadd29337fb99de3043945ac8d9360a7b7ced3ad3883e8ce7a10f3f8f9395ba1cc5a99c7bbc411838086c2cb85c4a523549f7808e1e45a096d5ec895bae8b339a351346453794239b48699924470ef05733dc2c74a7e44723219c4d58e657872f9d48f8655dc8defbb10b1ea64f2729e200eb4b3f36e1aba31923a4f719789bbccfe214997dc29076b82b31581320a0ccca8f337a14076981a31a05785a4f00bb6e05119b9527e352f6dae16d4056bb8b26e2fb2db8138a41cf081d5d0764a642e26fc661439a90c71f7170f20d95a85f666d510bdde76e6ef6232b246537e3381222258f18c3698600b22f8163bef26215fd659424867966e18b73c0fd87766c8e1a78253ef06e8d1506defe71086ef7aaeae792a66b3de0b70b8821b7d01359ff8b4f590f3ee34ebebccb7ceb8ae30227deaf1d9561cac0100e8eec52189fa721a6f77fd48666ca8419dbe791dd141634718350b8f02b15af431ddefdaaf869b8f464ed6d21c39e2fe28bd24f90b514b6e9720afa989729813d10e88c4c0febcd1860a9fa369256cb8a0f4e358bae211b6ea5f5b291557401d148e05cffb4c416c55acb7b7fa9b3caa3891c8355ca8c088022ab0d26ba31f75f4ed886e86dd78b6915aaaee6e75582fe685a9baf73d247bf12b673534549619684a252ae939df41e90d5410025e4b71ca258aa6a1f619338d1a276982ed66216120e3ceb17328c5ac72c7c3ebe0c4ad460d9fa3e8a83b1fa71293ca295fa973b8db5a622e3208ef527a15fbf10eab0deda06adafee183d6142650bbbb07456fb3bd0a1e9b7420f4014e620b42ec1f4fff7bb7cabaa8e1ecdd6f73ed8dfa6944947c0a7ef2f9b8b2a1744af37d633b9319fb39130e4eea7d6fb07d720107076719da0ae2ad9427e28b31b098c3ee54e24a056d6c1cbf8020d896e66b3580bf171604d27cb21802135894208b43d09b29ca8c2a010b34b2be46a74b629c9c28d8a0fda8978ef66487c148a9c827b15ec73710e2d65ca580aaa7cd057e4b8256146b57069f0cde8929007125dfa2cab174f27ad4ea6d1d5adb8517bd6f49def8767f6250407e0f395501b1172a486abfa2411187b5393f66c54279f08c5211bfec8c3ea0cc769449b3eb97db1afbca0b14ca2467395b6cb18ae6e36594215e7861cfa2c1108d466cd2bfe1bcbc3ebbb51000b6da7e9ab0c2143951601fbff9b8b15daa96d413f1095bc6ce774874eb6cd2539b6376b64771ea7792384a81a46b4a95e4e99077d844f364e3f80f07ff858b30d7e998fe262418604cbb89d2d367027e364eedeb3d128522aff31576f1c72569653fc637102e13ef2221fd2d6086fb6c726259d309642f7731ec781b6b36efdd06e7a36e5e86acc974ff17ebe4b5363f4c532dd1a12c8c954286af74df8c89f0e6b79531959f253c7189950cf5b57f4f30660f5c472ebe4abd2bc1c42bbaca12e979d754bcb50429eaf8e2d98775c6776b9320cd5379e8e5b8e662a6e83530643bb7d56651567c5aa2491015efb7c15bba4c18760925feff007aa63dd314961b3088205aa8ad937588362b78103c46f2f201a56a28c316bedfe876744fe20175e365f6d53aa30ac0918b849ad439b64a67d7e5e029bfd36940361fcbf5f059c8a13ce94d28babc18be09f20a340d43f4c7c44d38c6d5067fd6433082622a7406665f027e8c635d508dd1cf5a3e0b178e717d2b9f95ac89260bc70ae9e2e3d5dc74633efdf99b6cdad96a75418f7a3c126d95c9055d985bfce289caf422acb3e83dedaa1863a3bf796ad4a1e18017498d62e134582f8aef679150aaffc48f1a5f2edbd693700e2acf7d541a443550d43516a41e1ffb0d5b6200fa3028be9f579ffe11</script>
+  <div class="hbe hbe-content">
+    <div class="hbe hbe-input hbe-input-default">
+      <input class="hbe hbe-input-field hbe-input-field-default" type="password" id="hbePass">
+      <label class="hbe hbe-input-label hbe-input-label-default" for="hbePass">
+        <span class="hbe hbe-input-label-content hbe-input-label-content-default">真没写完</span>
+      </label>
+    </div>
+  </div>
+</div>
+<script data-pjax src="/lib/hbe.js"></script><link href="/css/hbe.style.css" rel="stylesheet" type="text/css"></div>
+
+    <div class="article-signoff">
+      <span>✦</span>
+      <p>文字至此，思绪未完。不执笔墨，便化丹青。</p>
+      <span class="signature">Nozie.</span>
+    </div>
+
+    <div class="article-bottom">
+      <a class="btn-secondary" href="/library/">← 返回文章书架</a>
+      <button class="btn-secondary share-button">复制文章链接 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
+    </div>
+  </article>
+
+  <aside class="article-aside">
+    <div class="toc-wrap glass">
+      <span class="eyebrow">ON THIS PAGE</span>
+      <h2>目录导览</h2>
+      <nav id="article-toc" aria-label="文章目录">
+        
+          <p class="toc-hint">解锁文章后显示目录</p>
+        
+      </nav>
+      <div class="reading-percent">
+        <span>阅读进度 <b id="reading-percent">0</b>%</span>
+        <button class="text-link to-top">回到顶部 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+
+<section class="related-section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">KEEP READING</span>
+      <h2>同专题推荐<span class="section-dot">.</span></h2>
+    </div>
+  </div>
+  <div class="related-grid">
+    
+      
+<article class="post-row" data-kind="算法笔记" data-tags="线段树 数据结构">
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2026-09-04T16:45:00.000Z">2026-09-05</time>
+      <span>·</span>
+      <span>3,483 字</span>
+      
+    </div>
+    <h3><a href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/">线段树入门到会用：一篇讲清写法</a></h3>
+    <p>线段树的原理、建树、单点/区间修改、区间查询的完整写法</p>
+    
+    <div class="row-tags">
+      
+        <a href="/tags/%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 线段树</a>
+      
+        <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/"># 数据结构</a>
+      
+    </div>
+    
+  </div>
+  <div class="row-end">
+    <span class="read-time">7 min read</span>
+    <a class="row-arrow" href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/" aria-label="阅读 线段树入门到会用：一篇讲清写法">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
+  </div>
+</article>
+
+    
+      
+<article class="post-row" data-kind="算法笔记" data-tags="结合 绿题">
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-30T12:28:08.000Z">2024-07-30</time>
+      <span>·</span>
+      <span>1,238 字</span>
+      
+    </div>
+    <h3><a href="/2024/07/30/ak%E7%BB%BF%E9%A2%98%E8%AE%A1%E5%88%92/">AC绿题整理</a></h3>
+    <p>抽空a寄到绿题(bushi)</p>
+    
+    <div class="row-tags">
+      
+        <a href="/tags/%E7%BB%93%E5%90%88/"># 结合</a>
+      
+        <a href="/tags/%E7%BB%BF%E9%A2%98/"># 绿题</a>
+      
+    </div>
+    
+  </div>
+  <div class="row-end">
+    <span class="read-time">3 min read</span>
+    <a class="row-arrow" href="/2024/07/30/ak%E7%BB%BF%E9%A2%98%E8%AE%A1%E5%88%92/" aria-label="阅读 AC绿题整理">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
+  </div>
+</article>
+
+    
+  </div>
+</section>
+
+</main>
+
+    <footer class="site-footer wrap">
+      <div class="footer-left">
+        <span class="footer-brand">Nozie<span>.</span></span>
+        <span class="footer-copy">© 2024 – 2026 Nozie's Blog · 愿你眼里有光，心中有诗</span>
+      </div>
+      <div class="footer-links">
+        <a href="/library/">书架</a>
+        <a href="/archives/">归档</a>
+        <a href="/photos/">画廊</a>
+        <a href="/about/">关于</a>
+        <a href="/atom.xml" aria-label="订阅 RSS" title="RSS 订阅"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
+        <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
+        <button class="icon-button to-top" aria-label="回到顶部" title="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating Glass Music Capsule -->
+  <aside class="music-capsule glass" id="music-capsule" aria-label="背景音乐播放器">
+    <audio id="bgm-audio" src="/aaa.mp3" preload="metadata" loop></audio>
+    <button class="music-disc" id="music-play-btn" aria-label="播放背景音乐" title="点击播放/暂停">
+      <img src="/images/avatar.jpg" alt="专辑封面" width="38" height="38">
+      <span class="music-play-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
+      <span class="music-pause-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg></span>
+    </button>
+    <div class="music-meta">
+      <div class="music-title-row">
+        <span class="music-title">随风而栖的旋律</span>
+        <span class="music-time" id="music-time">0:00</span>
+      </div>
+      <div class="music-bar" id="music-bar" role="slider" aria-label="播放进度" tabindex="0">
+        <div class="music-bar-fill" id="music-bar-fill"></div>
+      </div>
+    </div>
+    <button class="music-collapse" id="music-collapse" aria-label="收起或展开音乐胶囊" title="收起/展开播放器">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  </aside>
+
+  <!-- Search Modal -->
+  <dialog class="search-dialog" aria-labelledby="search-title">
+    <div class="search-top">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+      <label class="sr-only" id="search-title" for="search-input">搜索文章</label>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签、算法或正文关键词…" autocomplete="off">
+      <button class="icon-button search-close" aria-label="关闭搜索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <div class="search-content">
+      <p class="search-caption">输入关键词即时检索全站笔记</p>
+      <div id="search-results" aria-live="polite"></div>
+    </div>
+    <div class="search-footer">
+      <span><kbd>Enter</kbd> 打开第一项</span>
+      <span><kbd>ESC</kbd> 关闭窗口</span>
+    </div>
+  </dialog>
+
+  <!-- Image Lightbox -->
+  <dialog class="lightbox" aria-label="查看大图">
+    <button class="icon-button lightbox-close" aria-label="关闭大图"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <img alt="">
+    <p></p>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script src="/js/lumina.js" defer></script>
+</body>
+</html>
