@@ -73,7 +73,39 @@
   }
   syncWallpaper(false);
 
-  // ── 2. Gentle Ambient Snow Canvas ──
+  // ── 1b. Hero Typewriter Quote Carousel & Starlight Cursor Sparkles ──
+  const typewriterEl = $('#hero-typewriter');
+  if (typewriterEl && !reducedMotion.matches) {
+    let quotes = [];
+    try { quotes = JSON.parse(typewriterEl.dataset.quotes || '[]'); } catch {}
+    if (quotes.length > 1) {
+      let qIndex = 0, charIndex = quotes[0].length, deleting = true;
+      const tickQuote = () => {
+        const current = quotes[qIndex];
+        if (deleting) {
+          charIndex--;
+          typewriterEl.textContent = `“${current.slice(0, charIndex)}”`;
+          if (charIndex <= 0) {
+            deleting = false;
+            qIndex = (qIndex + 1) % quotes.length;
+            setTimeout(tickQuote, 350);
+          } else {
+            setTimeout(tickQuote, 38);
+          }
+        } else {
+          charIndex++;
+          typewriterEl.textContent = `“${current.slice(0, charIndex)}”`;
+          if (charIndex >= current.length) {
+            deleting = true;
+            setTimeout(tickQuote, 3800);
+          } else {
+            setTimeout(tickQuote, 75);
+          }
+        }
+      };
+      setTimeout(tickQuote, 3600);
+    }
+  }
   const snow = $('#snow'), snowContext = snow?.getContext('2d');
   if (snowContext) {
     let flakes = [], w = 0, h = 0, frame = 0, last = 0;
@@ -479,6 +511,7 @@
         cell.block.classList.toggle('active', active);
         cell.block.classList.toggle('head', position === 0);
         cell.block.classList.toggle('apple', isApple && !active);
+        cell.button?.classList.toggle('has-apple', isApple);
         if (index === justAteIndex) {
           cell.block.classList.remove('eat-burst');
           void cell.block.offsetWidth;
@@ -486,7 +519,7 @@
         }
         if (isApple && !active) {
           cell.block.style.opacity = '1';
-          cell.block.style.setProperty('--block-scale', '1.3');
+          cell.block.style.setProperty('--block-scale', '1.35');
           return;
         }
         if (!active) {
@@ -499,8 +532,8 @@
         const blue = [41, 121, 184], lavender = [142, 108, 224];
         const color = blue.map((v, i) => Math.round(v + (lavender[i] - v) * hueMix));
         cell.block.style.backgroundColor = `rgb(${color.join(',')})`;
-        cell.block.style.opacity = String(0.42 + strength * 0.58);
-        cell.block.style.setProperty('--block-scale', position === 0 ? '1.38' : String(0.84 + strength * 0.28));
+        cell.block.style.opacity = String(0.45 + strength * 0.55);
+        cell.block.style.setProperty('--block-scale', position === 0 ? '1.38' : String(0.86 + strength * 0.26));
         cell.block.style.zIndex = position === 0 ? '3' : '2';
       });
     };
@@ -611,12 +644,18 @@
         snakeLayer.append(block);
         coordMap.set(`${col},${row}`, idx);
         dayMap.set(button.dataset.day, idx);
-        return { col, row, block, day: button.dataset.day };
+        return { col, row, block, button, day: button.dataset.day };
       });
       const startColumn = Math.min(38, Math.floor(Number(grid.style.getPropertyValue('--weeks')) * 0.7));
       snake = Array.from({ length: maxLen }, (_, i) => indexAt(startColumn - i, 3)).filter(i => i >= 0);
       direction = [1, 0];
       step = 0;
+      // Place 2 initial apples so the snake immediately starts hunting!
+      const seedCols = [Math.min(44, startColumn + 5), Math.max(8, startColumn - 12)];
+      seedCols.forEach((c, idx) => {
+        const seedIdx = indexAt(c, idx === 0 ? 1 : 5);
+        if (seedIdx >= 0 && !snake.includes(seedIdx)) apples.add(seedIdx);
+      });
       paintSnake();
     };
 
