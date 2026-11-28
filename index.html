@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-scene="sky">
+<html lang="zh-CN" data-theme="light" data-bg="sky">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Nozie · 不执笔墨，便化丹青</title>
+  <title>Nozie&#39;s Blog · 不执笔墨，便化丹青</title>
   <meta name="description" content="If you cannot be the poet, be the poem">
   <meta name="theme-color" content="#eef5fb">
   <link rel="icon" href="/images/avatar.jpg">
@@ -13,267 +13,201 @@
     try {
       const savedTheme = localStorage.getItem('lumina-theme');
       document.documentElement.dataset.theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const savedScene = localStorage.getItem('lumina-scene') || 'sky';
-      document.documentElement.dataset.scene = savedScene;
+      const savedBg = localStorage.getItem('lumina-bg');
+      document.documentElement.dataset.bg = savedBg || 'sky';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261128d">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261128e">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" is-home" data-root="/">
-  <a class="skip-link" href="#pjax-container">跳到内容</a>
+  <a class="skip-link" href="#main">跳到主要内容</a>
   <div class="reading-progress" aria-hidden="true"></div>
 
-  <!-- Four-Season Ambient Backdrop (Hardware Accelerated Layers) -->
+  <!-- Ambient Multi-Mode Backdrop -->
   <div class="wallpaper" aria-hidden="true">
-    <img class="scene-img scene-sky" src="/images/sky.webp" alt="" fetchpriority="high">
-    <img class="scene-img scene-winter" src="/images/winter.webp" alt="" loading="lazy">
-    <img class="scene-img scene-sakura" src="/images/wallpaper-poster.jpg" alt="" loading="lazy">
-    <video id="wallpaper-video" class="scene-video" muted loop playsinline preload="none" poster="/images/wallpaper-poster.jpg" data-src="/bg-wallpaper.mp4"></video>
+    <img class="wallpaper-sky" src="/images/sky.webp" alt="" fetchpriority="high">
+    <video id="wallpaper-video" muted loop playsinline preload="none" poster="/images/wallpaper-poster.jpg" data-src="/bg-wallpaper.mp4"></video>
     <div class="wallpaper-overlay"></div>
   </div>
   <canvas id="snow" aria-hidden="true"></canvas>
   <canvas id="starlight-cursor" aria-hidden="true"></canvas>
 
-  <!-- Minimalist Floating Top Navigation -->
+  <!-- Floating Top Navigation -->
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label="Nozie 首页">
+      <a class="brand" href="/" aria-label="Nozie's Blog 首页">
         <img class="brand-avatar" src="/images/avatar.jpg" alt="" width="34" height="34">
-        <strong class="brand-name">Nozie<span>.</span></strong>
+        <span class="brand-text">
+          <strong>Nozie<span>.</span></strong>
+          <small>不执笔墨，便化丹青</small>
+        </span>
       </a>
 
       
       <nav class="desktop-nav" aria-label="主导航">
         
-          <a href="/" data-nav-href="/" aria-current="page">首页</a>
+          <a href="/" aria-current="page">首页</a>
         
-          <a href="/library/" data-nav-href="/library/" >书架</a>
+          <a href="/library/" >文章书架</a>
         
-          <a href="/archives/" data-nav-href="/archives/" >归档</a>
+          <a href="/archives/" >时间归档</a>
         
-          <a href="/photos/" data-nav-href="/photos/" >画廊</a>
+          <a href="/photos/" >画廊</a>
         
-          <a href="/about/" data-nav-href="/about/" >关于</a>
+          <a href="/about/" >关于</a>
         
       </nav>
 
       <div class="header-actions">
-        <button class="search-trigger" aria-label="搜索 (Ctrl+K)" title="搜索 (Ctrl+K)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-          <kbd>⌘K</kbd>
+        <button class="search-trigger" aria-label="搜索文章 (Ctrl+K)" title="搜索文章 (Ctrl+K)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+          <span>搜索</span>
+          <kbd>Ctrl K</kbd>
         </button>
-        <button class="scene-pill-btn scene-toggle" aria-label="切换四时画卷主题" title="切换四时画卷（苍穹 / 初雪 / 樱霞 / 动态）">
-          <span class="scene-dot"></span>
-          <span class="scene-name" id="scene-label">苍穹</span>
+        <button class="icon-button bg-toggle" aria-label="切换背景壁纸（苍穹画卷 / 动态壁纸）" title="切换背景壁纸（苍穹画卷 / 动态壁纸）">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg>
         </button>
-        <button class="icon-button music-quick-toggle" aria-label="播放或暂停音乐" title="背景音乐">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <button class="icon-button music-quick-toggle" aria-label="播放/暂停背景音乐" title="播放/暂停背景音乐">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         </button>
-        <button class="icon-button theme-toggle" aria-label="切换深浅模式" title="切换深浅模式">
-          <span class="sun-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
-          <span class="moon-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
+        <button class="icon-button theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
+          <span class="sun-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
+          <span class="moon-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
         </button>
         <button class="icon-button menu-toggle" aria-label="展开菜单" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
     <nav class="mobile-nav" aria-label="手机导航" hidden>
       
-        <a href="/" data-nav-href="/" aria-current="page">首页</a>
+        <a href="/" aria-current="page">首页</a>
       
-        <a href="/library/" data-nav-href="/library/" >书架</a>
+        <a href="/library/" >文章书架</a>
       
-        <a href="/archives/" data-nav-href="/archives/" >归档</a>
+        <a href="/archives/" >时间归档</a>
       
-        <a href="/photos/" data-nav-href="/photos/" >画廊</a>
+        <a href="/photos/" >画廊</a>
       
-        <a href="/about/" data-nav-href="/about/" >关于</a>
+        <a href="/about/" >关于</a>
       
     </nav>
   </header>
 
-  <!-- PJAX Dynamic Viewport Container (Music & Wallpaper Never Reload) -->
-  <div id="pjax-container">
-    
-    <!-- Pure, Minimalist 100vh Cinematic Hero Cover -->
-    <section class="cinematic-cover" id="cinematic-cover" aria-label="欢迎画卷">
-      <div class="cover-center">
-        <h1 class="cover-brand-title" id="cover-enter-btn" role="button" tabindex="0" aria-label="进入博客">
-          Nozie<span>.</span>
-        </h1>
-        <p class="cover-chinese-subtitle">不 执 笔 墨 ， 便 化 丹 青</p>
-        <p class="cover-typewriter-line">
-          <span id="hero-typewriter" data-quotes='["If you cannot be the poet, be the poem.","城市万家灯火，总有一盏为你而开。","把绕过的弯路，写成下一次的路标。"]'>“If you cannot be the poet, be the poem.”</span><span class="typewriter-cursor" aria-hidden="true">|</span>
-        </p>
+  
+  <!-- Full-Screen 100vh Cinematic Hero Cover -->
+  <section class="cinematic-cover" id="cinematic-cover" aria-label="全屏欢迎画卷">
+    <div class="cover-center">
+      <div class="cover-eyebrow">
+        <span class="pulse-dot"></span>
+        <span>NOZIE'S DIGITAL GARDEN · LUOSKY1.COM</span>
       </div>
-      <button class="cover-scroll-indicator" id="cover-chevron-btn" aria-label="向下滚动">
-        <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
-      </button>
+      <h1 class="cover-brand-title" id="cover-enter-btn" role="button" tabindex="0" aria-label="点击进入博客正文">
+        Nozie<span>.</span>
+      </h1>
+      <p class="cover-chinese-subtitle">不 执 笔 墨 ， 便 化 丹 青</p>
+      <p class="cover-typewriter-line">
+        <span id="hero-typewriter" data-quotes='["If you cannot be the poet, be the poem.","城市万家灯火，总有一盏为你而开。","把绕过的弯路，写成下一次的路标。","在星辰与代码之间，记录每一次思考。"]'>“If you cannot be the poet, be the poem.”</span><span class="typewriter-cursor" aria-hidden="true">|</span>
+      </p>
+      <div class="cover-actions">
+        <button class="cover-pill-btn primary" id="cover-scroll-btn" type="button">
+          <span>步入星海</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="cover-pill-btn ghost bg-switch-pill" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg>
+          <span class="bg-mode-label">切换动态壁纸</span>
+        </button>
+        <button class="cover-pill-btn ghost music-quick-toggle" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>奏响旋律</span>
+        </button>
+      </div>
+    </div>
+    <button class="cover-scroll-indicator" id="cover-chevron-btn" aria-label="向下滚动进入主界面">
+      <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
+      <span class="scroll-text">SCROLL TO EXPLORE</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </section>
+  
+
+  <div class="blog-shell" id="blog">
+    <main id="main" class="wrap">
+
+<div class="home-grid" id="journal">
+  <!-- Main Content Column -->
+  <div class="home-main">
+    <!-- Featured Posts Bento -->
+    <section class="featured-bento" aria-label="精选分类与最新重点">
+      <a class="bento-card bento-algo glass" href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/">
+        <div class="bento-top">
+          <span class="bento-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg> 算法与数据结构</span>
+          <span class="bento-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+        </div>
+        <h3>线段树入门到会用：一篇讲清写法</h3>
+        <p>从建树、懒标记下传到区间修改与查询，配合动态开点、权值线段树与扫描线专题。</p>
+        <div class="bento-meta">
+          <span>9 篇算法笔记</span>
+          <span>·</span>
+          <span>核心专题</span>
+        </div>
+      </a>
+
+      <a class="bento-card bento-dl glass" href="/2026/11/02/unet-learning-notes/">
+        <div class="bento-top">
+          <span class="bento-pill lavender"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg> 深度学习 & CV</span>
+          <span class="bento-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+        </div>
+        <h3>U-Net 学习笔记：从线段分割开始</h3>
+        <p>理解卷积、池化、跳跃连接与二值掩膜分割，探索图像特征提取与模型训练过程。</p>
+        <div class="bento-meta">
+          <span>PyTorch & 图像分割</span>
+          <span>·</span>
+          <span>最新整理</span>
+        </div>
+      </a>
     </section>
-    
 
-    <div class="blog-shell" id="blog">
-      <main id="main" class="wrap">
+    <!-- Article Stream -->
+    <section class="journal-stream glass" aria-labelledby="journal-title">
+      <div class="stream-header">
+        <div>
+          <span class="eyebrow">LATEST WRITINGS</span>
+          <h2 id="journal-title">最新文章 <small>12 篇</small></h2>
+        </div>
+        <div class="stream-controls">
+          <div class="filter-tabs" role="group" aria-label="按分类筛选文章">
+            <button class="active" data-filter="all" aria-pressed="true">全部</button>
+            <button data-filter="算法笔记" aria-pressed="false">算法笔记</button>
+            <button data-filter="深度学习" aria-pressed="false">深度学习</button>
+            <button data-filter="生活随笔" aria-pressed="false">生活随笔</button>
+          </div>
+          <div class="view-switch" role="group" aria-label="布局视图切换">
+            <button class="icon-button active" data-view="list" aria-label="列表视图" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg></button>
+            <button class="icon-button" data-view="grid" aria-label="卡片网格视图" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+          </div>
+        </div>
+      </div>
 
-<!-- Apple Bento Inspiration Matrix -->
-<section class="bento-matrix" id="journal" aria-label="Nozie 的灵感仪表盘">
-  <!-- Tile 1: Compact Author Identity Card -->
-  <div class="bento-tile tile-profile glass">
-    <div class="tile-profile-top">
-      <div class="profile-avatar-wrap">
-        <img class="profile-avatar" src="/images/avatar.jpg" alt="Nozie." width="64" height="64">
-        <span class="online-badge"></span>
-      </div>
-      <div>
-        <h2 class="profile-name">Nozie<span>.</span></h2>
-        <p class="profile-motto">不执笔墨，便化丹青</p>
-      </div>
-      <div class="profile-socials">
-        <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
-        <a href="mailto:Nuoziy@gmail.com" aria-label="Mail"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></a>
-      </div>
-    </div>
-
-    <p class="profile-quote">“城市万家灯火，总有一盏为你而开；世间繁华万千，总有一种为你而来。”</p>
-
-    <div class="profile-stats">
-      <a href="/library/"><b>12</b><span>文章</span></a>
-      <a href="/archives/"><b>32</b><span>标签</span></a>
-      <a href="/about/"><b>2.7w</b><span>字数</span></a>
-    </div>
-
-    <div class="tile-tag-strip">
-      
-        <a href="/tags/%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 线段树</a>
-      
-        <a href="/tags/%E7%BB%93%E5%90%88/"># 结合</a>
-      
-        <a href="/tags/%E7%BB%BF%E9%A2%98/"># 绿题</a>
-      
-        <a href="/tags/%E9%A2%98%E8%A7%A3%E6%B1%87%E6%80%BB/"># 题解汇总</a>
-      
-        <a href="/tags/%E5%88%86%E6%B2%BB/"># 分治</a>
-      
-        <a href="/tags/CDQ%E5%88%86%E6%B2%BB/"># CDQ分治</a>
-      
-        <a href="/tags/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/"># 树状数组</a>
-      
-        <a href="/tags/%E5%BB%BA%E7%AB%8B%E5%8D%9A%E5%AE%A2/"># 建立博客</a>
-      
-    </div>
-  </div>
-
-  <!-- Tile 2: 120FPS Hardware-Accelerated SVG Knowledge Star Map -->
-  <div class="bento-tile tile-starmap glass">
-    <div class="tile-head">
-      <h3>知识星系</h3>
-      <div class="starmap-legend">
-        <span class="legend-dot algo"><i></i>算法</span>
-        <span class="legend-dot dl"><i></i>视觉</span>
-        <span class="legend-dot life"><i></i>随笔</span>
-      </div>
-    </div>
-    <div class="starmap-stage" id="starmap-stage">
-      <svg id="starmap-svg" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" aria-label="知识星图"></svg>
-      <div class="starmap-tooltip" id="starmap-tooltip" hidden></div>
-    </div>
-  </div>
-
-  <!-- Tile 3: Featured Algorithm Topic + Interactive Segment Tree Mini-Sandbox -->
-  <div class="bento-tile tile-sandbox glass">
-    <div class="tile-head">
-      <span class="bento-pill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg> 交互式线段树沙盒</span>
-      <a class="tile-link" href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/">阅读《线段树入门》 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-    </div>
-    <div class="segtree-sandbox" id="segtree-sandbox">
-      <div class="segtree-controls">
-        <button type="button" data-seg-op="query" class="active">区间查询 [2, 4]</button>
-        <button type="button" data-seg-op="update">区间 +2 [1, 3]</button>
-        <button type="button" data-seg-op="reset">重置</button>
-        <span class="segtree-status" id="segtree-status">点击按钮或节点观察懒标记下传</span>
-      </div>
-      <svg class="segtree-svg" id="segtree-svg" viewBox="0 0 380 148"></svg>
-    </div>
-  </div>
-
-  <!-- Tile 4: Featured Deep Learning Card -->
-  <a class="bento-tile tile-dl glass" href="/2026/11/02/unet-learning-notes/">
-    <div class="tile-head">
-      <span class="bento-pill lavender"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg> 深度学习 & CV</span>
-      <span class="bento-arrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
-    </div>
-    <h3>U-Net 学习笔记：从线段分割开始</h3>
-    <p>卷积特征提取、最大池化下采样、跳跃连接特征拼接与二值掩膜分割训练。</p>
-    <div class="tile-dl-arch" aria-hidden="true">
-      <span>Conv 3×3</span><i>→</i><span>Pool</span><i>→</i><span class="hl">Skip Concat</span><i>→</i><span>Mask</span>
-    </div>
-  </a>
-
-  <!-- Tile 5: Interactive Apple-Eating Snake Heatmap (Full Width Bento) -->
-  <div class="bento-tile tile-heatmap glass">
-    <div class="upload-heading">
-      <div class="upload-title-group">
-        <h3>创作足迹</h3>
-        <span class="upload-total"></span>
-        <span class="upload-hint" id="upload-status">点击方格放苹果 🍎，小蛇自动寻路冲刺</span>
-      </div>
-      <div class="upload-actions">
-        <span class="snake-score-pill" id="snake-score-pill">🍎 <b id="snake-apples-eaten">0</b></span>
-        <select id="upload-year" aria-label="年份"></select>
-      </div>
-    </div>
-    <div class="contribution-container">
-      <div class="contribution-weekdays" aria-hidden="true"><span>一</span><span>三</span><span>五</span></div>
-      <div class="contribution-scroll">
-        <div class="contribution-months" aria-hidden="true"></div>
-        <div class="contribution-grid" role="group" aria-label="全年上传记录"></div>
-      </div>
-    </div>
-    <div class="contribution-bottom">
-      <div id="upload-detail" class="upload-detail" hidden></div>
-      <div class="contribution-legend">
-        <span>少</span><i></i><i></i><i></i><i></i><i></i><span>多</span>
-      </div>
-    </div>
-    <script id="upload-data" type="application/json">[{"sha":"8c5dd0da2adde853126d1fdd31d42b55401f637f","date":"2026-11-28T11:44:59+08:00","subject":"Site updated: 2026-11-28 11:44:59"},{"sha":"40a5c7c7f8bc8b917b72c750ee43094876674770","date":"2026-11-28T11:37:40+08:00","subject":"Site updated: 2026-11-28 11:37:39"},{"sha":"091def06cffc999c434d1a8d7f278e8d141b7e96","date":"2026-11-28T11:33:12+08:00","subject":"Site updated: 2026-11-28 11:33:12"},{"sha":"4c3bc27ba204c67c0e51b8451429a8adc69e169d","date":"2026-11-28T11:28:04+08:00","subject":"Site updated: 2026-11-28 11:28:01"},{"sha":"1fc68338f72a48090ab8bf752ae59092fbaeadaa","date":"2026-11-28T11:28:02+08:00","subject":"First commit"},{"sha":"2c02d2d25ff932c86893c74f84f8f60f0de8a2f6","date":"2026-10-09T01:34:15Z","subject":"Create CNAME"},{"sha":"5c95801b5aa6fba120a9b8f896ea608adb67bc5f","date":"2026-10-03T21:48:12Z","subject":"Site updated: 2026-10-03 21:48:11"},{"sha":"4d79e64db32419bcdabcc02d9e482d0addfe0584","date":"2026-09-05T00:53:49+08:00","subject":"Site updated: 2026-09-05 00:53:48"},{"sha":"32e768ccba5d053de66584e2e6b33c697e716dc3","date":"2026-09-05T00:50:35+08:00","subject":"Site updated: 2026-09-05 00:49:51"},{"sha":"3ea1d4e1371cd7c1a0d11899136b9edf8413a294","date":"2026-09-05T00:44:39+08:00","subject":"Site updated: 2026-09-05 00:43:56"},{"sha":"c0e7870f7bc5a4dde0dc095a8760dccedb02ba96","date":"2026-09-03T09:59:42+08:00","subject":"Site updated: 2026-09-03 09:59:41"},{"sha":"480120dea2dd5c5ad12e73f5e5c19d60c647b859","date":"2026-09-03T09:59:41+08:00","subject":"First commit"}]</script>
-  </div>
-</section>
-
-<!-- Minimalist Clean Article Stream -->
-<section class="journal-stream glass" aria-label="文章列表">
-  <div class="stream-header">
-    <h2>文章 <small>12</small></h2>
-    <div class="stream-controls">
-      <div class="filter-tabs" role="group" aria-label="分类筛选">
-        <button class="active" data-filter="all" aria-pressed="true">全部</button>
-        <button data-filter="算法笔记" aria-pressed="false">算法</button>
-        <button data-filter="深度学习" aria-pressed="false">视觉</button>
-        <button data-filter="生活随笔" aria-pressed="false">随笔</button>
-      </div>
-      <div class="view-switch" role="group" aria-label="视图">
-        <button class="icon-button active" data-view="list" aria-label="列表" aria-pressed="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg></button>
-        <button class="icon-button" data-view="grid" aria-label="网格" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
-      </div>
-    </div>
-  </div>
-
-  <div class="post-list">
-    
-      
+      <div class="post-list">
+        
+          
 <article class="post-row" data-kind="深度学习" data-tags="U-Net CNN 深度学习 图像分割">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot lavender" title="深度学习"></span>
-      <h3><a href="/2026/11/02/unet-learning-notes/">U-Net 学习笔记：从线段分割开始</a></h3>
+  <div class="row-symbol lavender">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge lavender">深度学习</span>
+      <time datetime="2026-11-02T12:00:00.000Z">2026-11-02</time>
+      <span>·</span>
+      <span>1,786 字</span>
       
     </div>
-    
-      <p class="row-summary">从线段分割出发，整理卷积、池化、跳跃连接和模型训练的基础理解。</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2026/11/02/unet-learning-notes/">U-Net 学习笔记：从线段分割开始</a></h3>
+    <p>从线段分割出发，整理卷积、池化、跳跃连接和模型训练的基础理解。</p>
     
     <div class="row-tags">
       
@@ -281,26 +215,37 @@
       
         <a href="/tags/CNN/"># CNN</a>
       
+        <a href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/"># 深度学习</a>
+      
+        <a href="/tags/%E5%9B%BE%E5%83%8F%E5%88%86%E5%89%B2/"># 图像分割</a>
+      
     </div>
     
-    <time datetime="2026-11-02T12:00:00.000Z">2026.11.02</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">4 min read</span>
+    <a class="row-arrow" href="/2026/11/02/unet-learning-notes/" aria-label="阅读 U-Net 学习笔记：从线段分割开始">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="线段树 数据结构">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/">线段树入门到会用：一篇讲清写法</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2026-09-04T16:45:00.000Z">2026-09-05</time>
+      <span>·</span>
+      <span>3,483 字</span>
       
     </div>
-    
-      <p class="row-summary">线段树的原理、建树、单点/区间修改、区间查询的完整写法</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/">线段树入门到会用：一篇讲清写法</a></h3>
+    <p>线段树的原理、建树、单点/区间修改、区间查询的完整写法</p>
     
     <div class="row-tags">
       
@@ -310,24 +255,31 @@
       
     </div>
     
-    <time datetime="2026-09-04T16:45:00.000Z">2026.09.05</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">7 min read</span>
+    <a class="row-arrow" href="/2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/" aria-label="阅读 线段树入门到会用：一篇讲清写法">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="结合 绿题">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/30/ak%E7%BB%BF%E9%A2%98%E8%AE%A1%E5%88%92/">AC绿题整理</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-30T12:28:08.000Z">2024-07-30</time>
+      <span>·</span>
+      <span>1,238 字</span>
       
     </div>
-    
-      <p class="row-summary">抽空a寄到绿题(bushi)</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/30/ak%E7%BB%BF%E9%A2%98%E8%AE%A1%E5%88%92/">AC绿题整理</a></h3>
+    <p>抽空a寄到绿题(bushi)</p>
     
     <div class="row-tags">
       
@@ -337,24 +289,31 @@
       
     </div>
     
-    <time datetime="2024-07-30T12:28:08.000Z">2024.07.30</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">3 min read</span>
+    <a class="row-arrow" href="/2024/07/30/ak%E7%BB%BF%E9%A2%98%E8%AE%A1%E5%88%92/" aria-label="阅读 AC绿题整理">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="Dijkstra 最短路 同余最短路 图论">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/">同余最短路</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-29T13:27:50.000Z">2024-07-29</time>
+      <span>·</span>
+      <span>4,224 字</span>
       
     </div>
-    
-      <p class="row-summary">同余最短路就是在处理一些问题是根据数的同余关系建图, 来达到优化空间复杂度的目的.</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/">同余最短路</a></h3>
+    <p>同余最短路就是在处理一些问题是根据数的同余关系建图, 来达到优化空间复杂度的目的.</p>
     
     <div class="row-tags">
       
@@ -362,26 +321,39 @@
       
         <a href="/tags/%E6%9C%80%E7%9F%AD%E8%B7%AF/"># 最短路</a>
       
+        <a href="/tags/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/"># 同余最短路</a>
+      
+        <a href="/tags/%E5%9B%BE%E8%AE%BA/"># 图论</a>
+      
     </div>
     
-    <time datetime="2024-07-29T13:27:50.000Z">2024.07.29</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">8 min read</span>
+    <a class="row-arrow" href="/2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/" aria-label="阅读 同余最短路">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="分治 CDQ分治 树状数组">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/29/CDQ%E5%88%86%E6%B2%BB/">CDQ分治&amp;树状数组</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-29T11:05:28.000Z">2024-07-29</time>
+      <span>·</span>
+      <span>—</span>
       
-        <span class="lock-badge" title="密码保护"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+        <span class="lock-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> 密码保护</span>
       
     </div>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/29/CDQ%E5%88%86%E6%B2%BB/">CDQ分治&amp;树状数组</a></h3>
+    <p>一篇受密码保护的笔记，解锁后即可阅读全文。</p>
     
     <div class="row-tags">
       
@@ -389,26 +361,35 @@
       
         <a href="/tags/CDQ%E5%88%86%E6%B2%BB/"># CDQ分治</a>
       
+        <a href="/tags/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/"># 树状数组</a>
+      
     </div>
     
-    <time datetime="2024-07-29T11:05:28.000Z">2024.07.29</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">加密笔记</span>
+    <a class="row-arrow" href="/2024/07/29/CDQ%E5%88%86%E6%B2%BB/" aria-label="阅读 CDQ分治&amp;树状数组">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="生活随笔" data-tags="杂谈">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot rose" title="生活随笔"></span>
-      <h3><a href="/2024/07/25/%E6%9D%82%E5%BF%B5/">失眠的信</a></h3>
+  <div class="row-symbol rose">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-4-4-12 1-12 7v5h5c6 0 11-8 7-12ZM4 20 17 7M8 16v-5m0 5h5"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge rose">生活随笔</span>
+      <time datetime="2024-07-25T03:36:32.000Z">2024-07-25</time>
+      <span>·</span>
+      <span>220 字</span>
       
     </div>
-    
-      <p class="row-summary">晚安</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/25/%E6%9D%82%E5%BF%B5/">失眠的信</a></h3>
+    <p>晚安</p>
     
     <div class="row-tags">
       
@@ -416,24 +397,31 @@
       
     </div>
     
-    <time datetime="2024-07-25T03:36:32.000Z">2024.07.25</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">1 min read</span>
+    <a class="row-arrow" href="/2024/07/25/%E6%9D%82%E5%BF%B5/" aria-label="阅读 失眠的信">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="动态规划 最长公共子序列 最长公共上升子序列">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/">最长公共上升子序列(LCIS)</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-24T16:00:00.000Z">2024-07-25</time>
+      <span>·</span>
+      <span>2,131 字</span>
       
     </div>
-    
-      <p class="row-summary">板子</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/">最长公共上升子序列(LCIS)</a></h3>
+    <p>板子</p>
     
     <div class="row-tags">
       
@@ -441,26 +429,35 @@
       
         <a href="/tags/%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E5%AD%90%E5%BA%8F%E5%88%97/"># 最长公共子序列</a>
       
+        <a href="/tags/%E6%9C%80%E9%95%BF%E5%85%AC%E5%85%B1%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/"># 最长公共上升子序列</a>
+      
     </div>
     
-    <time datetime="2024-07-24T16:00:00.000Z">2024.07.25</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">4 min read</span>
+    <a class="row-arrow" href="/2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/" aria-label="阅读 最长公共上升子序列(LCIS)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="线段树 动态开点线段树 权值线段树 线段树合并 可持久化线段树">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/">线段树专题(动态开点线段树, 权值线段树, 线段树合并, 可持久化线段树)</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-24T12:17:06.000Z">2024-07-24</time>
+      <span>·</span>
+      <span>2,610 字</span>
       
     </div>
-    
-      <p class="row-summary">线段树, 动态开点线段树, 权值线段树, 线段树合并, 可持久化线段树</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/">线段树专题(动态开点线段树, 权值线段树, 线段树合并, 可持久化线段树)</a></h3>
+    <p>线段树, 动态开点线段树, 权值线段树, 线段树合并, 可持久化线段树</p>
     
     <div class="row-tags">
       
@@ -468,26 +465,37 @@
       
         <a href="/tags/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 动态开点线段树</a>
       
+        <a href="/tags/%E6%9D%83%E5%80%BC%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 权值线段树</a>
+      
+        <a href="/tags/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%90%88%E5%B9%B6/"># 线段树合并</a>
+      
     </div>
     
-    <time datetime="2024-07-24T12:17:06.000Z">2024.07.24</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">5 min read</span>
+    <a class="row-arrow" href="/2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/" aria-label="阅读 线段树专题(动态开点线段树, 权值线段树, 线段树合并, 可持久化线段树)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="数论 gcd 欧几里得算法 中国剩余定理">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/24/shulun/">欧几里得算法, 中国剩余定理</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-24T12:17:06.000Z">2024-07-24</time>
+      <span>·</span>
+      <span>2,474 字</span>
       
     </div>
-    
-      <p class="row-summary">数论专题</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/24/shulun/">欧几里得算法, 中国剩余定理</a></h3>
+    <p>数论专题</p>
     
     <div class="row-tags">
       
@@ -495,26 +503,37 @@
       
         <a href="/tags/gcd/"># gcd</a>
       
+        <a href="/tags/%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95/"># 欧几里得算法</a>
+      
+        <a href="/tags/%E4%B8%AD%E5%9B%BD%E5%89%A9%E4%BD%99%E5%AE%9A%E7%90%86/"># 中国剩余定理</a>
+      
     </div>
     
-    <time datetime="2024-07-24T12:17:06.000Z">2024.07.24</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">5 min read</span>
+    <a class="row-arrow" href="/2024/07/24/shulun/" aria-label="阅读 欧几里得算法, 中国剩余定理">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="题解汇总">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/24/2024_7_24%E4%BB%BD%E9%A2%98%E8%A7%A3/">2024.7.24份题解</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-24T06:50:00.000Z">2024-07-24</time>
+      <span>·</span>
+      <span>2,433 字</span>
       
     </div>
-    
-      <p class="row-summary">梦熊2024/7/24题解</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/24/2024_7_24%E4%BB%BD%E9%A2%98%E8%A7%A3/">2024.7.24份题解</a></h3>
+    <p>梦熊2024/7/24题解</p>
     
     <div class="row-tags">
       
@@ -522,24 +541,31 @@
       
     </div>
     
-    <time datetime="2024-07-24T06:50:00.000Z">2024.07.24</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">5 min read</span>
+    <a class="row-arrow" href="/2024/07/24/2024_7_24%E4%BB%BD%E9%A2%98%E8%A7%A3/" aria-label="阅读 2024.7.24份题解">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="算法笔记" data-tags="线段树 扫描线">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot " title="算法笔记"></span>
-      <h3><a href="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/">扫描线</a></h3>
+  <div class="row-symbol ">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge ">算法笔记</span>
+      <time datetime="2024-07-23T23:58:06.000Z">2024-07-24</time>
+      <span>·</span>
+      <span>6,670 字</span>
       
     </div>
-    
-      <p class="row-summary">扫描线算法</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/">扫描线</a></h3>
+    <p>扫描线算法</p>
     
     <div class="row-tags">
       
@@ -549,24 +575,31 @@
       
     </div>
     
-    <time datetime="2024-07-23T23:58:06.000Z">2024.07.24</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">13 min read</span>
+    <a class="row-arrow" href="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/" aria-label="阅读 扫描线">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-      
+        
+          
 <article class="post-row" data-kind="生活随笔" data-tags="建立博客 hexo next">
-  <div class="row-main">
-    <div class="row-title-line">
-      <span class="kind-dot rose" title="生活随笔"></span>
-      <h3><a href="/2024/06/03/hello-world-twice/">hello world twice</a></h3>
+  <div class="row-symbol rose">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-4-4-12 1-12 7v5h5c6 0 11-8 7-12ZM4 20 17 7M8 16v-5m0 5h5"/></svg>
+  </div>
+  <div class="row-content">
+    <div class="row-meta">
+      <span class="kind-badge rose">生活随笔</span>
+      <time datetime="2024-06-03T04:46:06.000Z">2024-06-03</time>
+      <span>·</span>
+      <span>19 字</span>
       
     </div>
-    
-      <p class="row-summary">the first blog!!!</p>
-    
-  </div>
-  <div class="row-right">
+    <h3><a href="/2024/06/03/hello-world-twice/">hello world twice</a></h3>
+    <p>the first blog!!!</p>
     
     <div class="row-tags">
       
@@ -574,99 +607,257 @@
       
         <a href="/tags/hexo/"># hexo</a>
       
+        <a href="/tags/next/"># next</a>
+      
     </div>
     
-    <time datetime="2024-06-03T04:46:06.000Z">2024.06.03</time>
+  </div>
+  <div class="row-end">
+    <span class="read-time">1 min read</span>
+    <a class="row-arrow" href="/2024/06/03/hello-world-twice/" aria-label="阅读 hello world twice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
   </div>
 </article>
 
-    
-  </div>
-  <p class="filter-empty" hidden>暂无匹配文章。</p>
-</section>
-</main>
+        
+      </div>
+      <p class="filter-empty" hidden>没有找到该分类下的文章。</p>
+    </section>
 
-      <footer class="site-footer wrap">
-        <div class="footer-left">
-          <span class="footer-brand">Nozie<span>.</span></span>
-          <span class="footer-copy">© 2024 – 2026 · 不执笔墨，便化丹青</span>
+    <!-- 120FPS Hardware-Accelerated SVG/CSS Knowledge Star Map -->
+    <section class="starmap-section glass" aria-labelledby="starmap-title">
+      <div class="starmap-header">
+        <div>
+          <span class="eyebrow">KNOWLEDGE CONSTELLATION · 技能星图</span>
+          <h2 id="starmap-title">算法与深度学习星图 <small>拖拽节点或点击直达专题文章</small></h2>
         </div>
-        <div class="footer-links">
-          <a href="/library/">书架</a>
-          <a href="/archives/">归档</a>
-          <a href="/photos/">画廊</a>
-          <a href="/about/">关于</a>
-          <a href="/atom.xml" data-no-pjax aria-label="RSS"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
-          <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
-          <button class="icon-button to-top" aria-label="回到顶部"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+        <div class="starmap-legend">
+          <span class="legend-dot core"><i></i> 核心领域</span>
+          <span class="legend-dot algo"><i></i> 算法专题</span>
+          <span class="legend-dot dl"><i></i> 深度学习</span>
+          <span class="legend-dot life"><i></i> 随笔</span>
         </div>
-      </footer>
-    </div>
+      </div>
+      <div class="starmap-stage" id="starmap-stage">
+        <svg id="starmap-svg" viewBox="0 0 740 340" preserveAspectRatio="xMidYMid meet" aria-label="交互式知识星图，点击节点可跳转到对应文章"></svg>
+        <div class="starmap-tooltip" id="starmap-tooltip" hidden></div>
+      </div>
+    </section>
+
+    <!-- Collapsible Contribution / Activity Heatmap -->
+    <section class="upload-section glass" aria-labelledby="upload-title">
+      <div class="upload-heading">
+        <div>
+          <span class="eyebrow">COMMIT & WRITING FOOTPRINTS · INTERACTIVE SNAKE</span>
+          <h2 id="upload-title">创作足迹 <span class="upload-total"></span></h2>
+        </div>
+        <div class="upload-actions">
+          <span class="snake-score-pill" id="snake-score-pill" title="点击下方任意格子投喂苹果">🍎 投喂 <b id="snake-apples-eaten">0</b></span>
+          <select id="upload-year" aria-label="上传记录年份"></select>
+        </div>
+      </div>
+      <div class="contribution-container">
+        <div class="contribution-weekdays" aria-hidden="true"><span>一</span><span>三</span><span>五</span></div>
+        <div class="contribution-scroll">
+          <div class="contribution-months" aria-hidden="true"></div>
+          <div class="contribution-grid" role="group" aria-label="全年上传记录（点击格子可投喂苹果）"></div>
+        </div>
+      </div>
+      <div class="contribution-bottom">
+        <p id="upload-status" aria-live="polite">💡 点击任意方格放一颗苹果 🍎，小蛇会自动寻路去吃！</p>
+        <div class="contribution-legend" aria-label="颜色越深表示提交次数越多">
+          <span>少</span><i></i><i></i><i></i><i></i><i></i><span>多</span>
+        </div>
+      </div>
+      <div id="upload-detail" class="upload-detail" hidden></div>
+      <script id="upload-data" type="application/json">[{"sha":"9967117f3bdce259f04a50fb367978ff7bd5630d","date":"2026-11-28T11:57:04+08:00","subject":"Site updated: 2026-11-28 11:57:03"},{"sha":"8c5dd0da2adde853126d1fdd31d42b55401f637f","date":"2026-11-28T11:44:59+08:00","subject":"Site updated: 2026-11-28 11:44:59"},{"sha":"40a5c7c7f8bc8b917b72c750ee43094876674770","date":"2026-11-28T11:37:40+08:00","subject":"Site updated: 2026-11-28 11:37:39"},{"sha":"091def06cffc999c434d1a8d7f278e8d141b7e96","date":"2026-11-28T11:33:12+08:00","subject":"Site updated: 2026-11-28 11:33:12"},{"sha":"4c3bc27ba204c67c0e51b8451429a8adc69e169d","date":"2026-11-28T11:28:04+08:00","subject":"Site updated: 2026-11-28 11:28:01"},{"sha":"1fc68338f72a48090ab8bf752ae59092fbaeadaa","date":"2026-11-28T11:28:02+08:00","subject":"First commit"},{"sha":"2c02d2d25ff932c86893c74f84f8f60f0de8a2f6","date":"2026-10-09T01:34:15Z","subject":"Create CNAME"},{"sha":"5c95801b5aa6fba120a9b8f896ea608adb67bc5f","date":"2026-10-03T21:48:12Z","subject":"Site updated: 2026-10-03 21:48:11"},{"sha":"4d79e64db32419bcdabcc02d9e482d0addfe0584","date":"2026-09-05T00:53:49+08:00","subject":"Site updated: 2026-09-05 00:53:48"},{"sha":"32e768ccba5d053de66584e2e6b33c697e716dc3","date":"2026-09-05T00:50:35+08:00","subject":"Site updated: 2026-09-05 00:49:51"},{"sha":"3ea1d4e1371cd7c1a0d11899136b9edf8413a294","date":"2026-09-05T00:44:39+08:00","subject":"Site updated: 2026-09-05 00:43:56"},{"sha":"c0e7870f7bc5a4dde0dc095a8760dccedb02ba96","date":"2026-09-03T09:59:42+08:00","subject":"Site updated: 2026-09-03 09:59:41"},{"sha":"480120dea2dd5c5ad12e73f5e5c19d60c647b859","date":"2026-09-03T09:59:41+08:00","subject":"First commit"}]</script>
+    </section>
   </div>
 
-  <!-- Minimalist Neko Mascot Companion (Compact by Default) -->
-  <aside class="mascot-widget" id="mascot-widget" aria-label="猫娘小助手">
-    <div class="mascot-bubble glass" id="mascot-bubble">
-      <p id="mascot-speech">点我换台词，或者喂小蛇吃苹果喵 ✨</p>
-      <div class="mascot-quick-actions">
-        <button type="button" data-mascot-action="quote">🎲 台词</button>
-        <button type="button" data-mascot-action="apple">🍎 投喂</button>
-        <button type="button" data-mascot-action="scene">🎨 画卷</button>
-        <button type="button" data-mascot-action="top">🚀 顶部</button>
+  <!-- Right Profile & Discovery Sidebar -->
+  <aside class="home-aside" aria-label="博主信息与快捷导航">
+    <div class="profile-card glass">
+      <div class="profile-banner">
+        <img src="/images/winter.webp" alt="" loading="lazy">
+      </div>
+      <div class="profile-body">
+        <div class="profile-avatar-wrap">
+          <img class="profile-avatar" src="/images/avatar.jpg" alt="Nozie." width="76" height="76">
+          <span class="online-badge" title="正在创作中"></span>
+        </div>
+        <h3 class="profile-name">Nozie<span>.</span></h3>
+        <p class="profile-motto">不执笔墨，便化丹青</p>
+        <p class="profile-bio">If you cannot be the poet, be the poem. 记录算法、深度学习与漫长夜色里的微光。</p>
+
+        <div class="profile-stats">
+          <a href="/library/">
+            <b>12</b>
+            <span>文章</span>
+          </a>
+          <a href="/archives/">
+            <b>32</b>
+            <span>标签</span>
+          </a>
+          <a href="/about/">
+            <b>2.7w</b>
+            <span>总字数</span>
+          </a>
+        </div>
+
+        <div class="profile-socials">
+          <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
+          <a href="mailto:Nuoziy@gmail.com" aria-label="邮箱" title="Nuoziy@gmail.com"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg></a>
+          <a href="/atom.xml" aria-label="RSS 订阅" title="Atom RSS"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
+          <a class="profile-about-btn" href="/about/">关于我 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+        </div>
       </div>
     </div>
-    <button class="mascot-character" id="mascot-btn" aria-label="猫娘互动" title="点我互动喵~">
-      <img src="/images/aaaa.png" alt="猫娘" width="54" height="54">
-      <span class="mascot-sparkle">✦</span>
-    </button>
+
+    <div class="aside-quote glass">
+      <span class="eyebrow">NIGHT LETTER · 失眠的信</span>
+      <blockquote>
+        “城市万家灯火，总有一盏为你而开；世间繁华万千，总有一种为你而来。”
+      </blockquote>
+      <a class="text-link" href="/2024/07/25/%E6%9D%82%E5%BF%B5/">阅读《失眠的信》 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+    </div>
+
+    <div class="aside-tags glass">
+      <div class="aside-section-head">
+        <span class="eyebrow">TOPIC TAGS</span>
+        <h3>热门标签</h3>
+      </div>
+      <div class="aside-tag-cloud">
+        
+          <a href="/tags/%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 线段树 <span>3</span></a>
+        
+          <a href="/tags/%E5%BB%BA%E7%AB%8B%E5%8D%9A%E5%AE%A2/"># 建立博客 <span>1</span></a>
+        
+          <a href="/tags/hexo/"># hexo <span>1</span></a>
+        
+          <a href="/tags/next/"># next <span>1</span></a>
+        
+          <a href="/tags/%E5%88%86%E6%B2%BB/"># 分治 <span>1</span></a>
+        
+          <a href="/tags/CDQ%E5%88%86%E6%B2%BB/"># CDQ分治 <span>1</span></a>
+        
+          <a href="/tags/%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84/"># 树状数组 <span>1</span></a>
+        
+          <a href="/tags/%E7%BB%93%E5%90%88/"># 结合 <span>1</span></a>
+        
+          <a href="/tags/%E7%BB%BF%E9%A2%98/"># 绿题 <span>1</span></a>
+        
+          <a href="/tags/U-Net/"># U-Net <span>1</span></a>
+        
+          <a href="/tags/CNN/"># CNN <span>1</span></a>
+        
+          <a href="/tags/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/"># 深度学习 <span>1</span></a>
+        
+          <a href="/tags/%E5%9B%BE%E5%83%8F%E5%88%86%E5%89%B2/"># 图像分割 <span>1</span></a>
+        
+          <a href="/tags/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 动态开点线段树 <span>1</span></a>
+        
+          <a href="/tags/%E6%9D%83%E5%80%BC%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 权值线段树 <span>1</span></a>
+        
+          <a href="/tags/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%90%88%E5%B9%B6/"># 线段树合并 <span>1</span></a>
+        
+          <a href="/tags/%E5%8F%AF%E6%8C%81%E4%B9%85%E5%8C%96%E7%BA%BF%E6%AE%B5%E6%A0%91/"># 可持久化线段树 <span>1</span></a>
+        
+          <a href="/tags/%E6%95%B0%E8%AE%BA/"># 数论 <span>1</span></a>
+        
+      </div>
+    </div>
+  </aside>
+</div>
+</main>
+
+    <footer class="site-footer wrap">
+      <div class="footer-left">
+        <span class="footer-brand">Nozie<span>.</span></span>
+        <span class="footer-copy">© 2024 – 2026 Nozie's Blog · 愿你眼里有光，心中有诗</span>
+      </div>
+      <div class="footer-links">
+        <a href="/library/">书架</a>
+        <a href="/archives/">归档</a>
+        <a href="/photos/">画廊</a>
+        <a href="/about/">关于</a>
+        <a href="/atom.xml" aria-label="订阅 RSS" title="RSS 订阅"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
+        <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
+        <button class="icon-button to-top" aria-label="回到顶部" title="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Witch / Neko Mascot Companion -->
+  <aside class="mascot-widget" id="mascot-widget" aria-label="博客看板娘小助手">
+    <div class="mascot-bubble glass" id="mascot-bubble">
+      <p id="mascot-speech">欢迎来到 Nozie 的星海花园喵～点我可以聊算法或者施放小魔法哦 ✨</p>
+      <div class="mascot-quick-actions">
+        <button type="button" data-mascot-action="quote">🎲 换句台词</button>
+        <button type="button" data-mascot-action="apple">🍎 喂小蛇</button>
+        <button type="button" data-mascot-action="bg">🌌 换壁纸</button>
+        <button type="button" data-mascot-action="top">🚀 回顶部</button>
+      </div>
+    </div>
+    <div class="mascot-avatar-row">
+      <button class="mascot-character" id="mascot-btn" aria-label="与看板娘互动" title="点我互动喵~">
+        <img class="mascot-img-neko" src="/images/aaaa.png" alt="猫娘小助手" width="58" height="58">
+        <span class="mascot-sparkle">✦</span>
+      </button>
+      <button class="mascot-hide-btn" id="mascot-toggle-bubble" aria-label="隐藏或显示对话气泡" title="收起/展开对话框">×</button>
+    </div>
   </aside>
 
-  <!-- Persistent Web Audio Music Capsule -->
-  <aside class="music-capsule glass" id="music-capsule" aria-label="音乐播放器">
+  <!-- Floating Glass Music Capsule with Real Web Audio Spectrum Visualizer -->
+  <aside class="music-capsule glass" id="music-capsule" aria-label="背景音乐播放器">
     <audio id="bgm-audio" preload="metadata" loop crossorigin="anonymous"></audio>
-    <button class="music-disc" id="music-play-btn" aria-label="播放或暂停音乐">
-      <img src="/images/avatar.jpg" alt="" width="38" height="38">
-      <span class="music-play-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
-      <span class="music-pause-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg></span>
+    <button class="music-disc" id="music-play-btn" aria-label="播放背景音乐" title="点击播放/暂停">
+      <img src="/images/avatar.jpg" alt="专辑封面" width="40" height="40">
+      <span class="music-play-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
+      <span class="music-pause-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg></span>
     </button>
     <div class="music-meta">
       <div class="music-title-row">
         <span class="music-title" id="music-track-title">随风而栖的旋律</span>
-        <button class="music-next-btn" id="music-next-btn" title="切换曲风" aria-label="切换曲风">⇄</button>
+        <button class="music-next-btn" id="music-next-btn" title="切换下一首旋律" aria-label="切换下一首旋律">⇄</button>
         <span class="music-time" id="music-time">0:00</span>
       </div>
-      <canvas class="music-spectrum" id="music-spectrum" width="148" height="16" aria-hidden="true"></canvas>
-      <div class="music-bar" id="music-bar" role="slider" aria-label="进度" tabindex="0">
+      <canvas class="music-spectrum" id="music-spectrum" width="156" height="18" aria-hidden="true"></canvas>
+      <div class="music-bar" id="music-bar" role="slider" aria-label="播放进度" tabindex="0">
         <div class="music-bar-fill" id="music-bar-fill"></div>
       </div>
     </div>
-    <button class="music-collapse" id="music-collapse" aria-label="折叠播放器">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    <button class="music-collapse" id="music-collapse" aria-label="收起或展开音乐胶囊" title="收起/展开播放器">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
     </button>
   </aside>
 
   <!-- Search Modal -->
   <dialog class="search-dialog" aria-labelledby="search-title">
     <div class="search-top">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-      <label class="sr-only" id="search-title" for="search-input">搜索</label>
-      <input id="search-input" type="search" placeholder="搜索文章、算法、标签…" autocomplete="off">
-      <button class="icon-button search-close" aria-label="关闭"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+      <label class="sr-only" id="search-title" for="search-input">搜索文章</label>
+      <input id="search-input" type="search" placeholder="搜索文章标题、标签、算法或正文关键词…" autocomplete="off">
+      <button class="icon-button search-close" aria-label="关闭搜索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="search-content">
-      <p class="search-caption">即时检索</p>
+      <p class="search-caption">输入关键词即时检索全站笔记</p>
       <div id="search-results" aria-live="polite"></div>
+    </div>
+    <div class="search-footer">
+      <span><kbd>Enter</kbd> 打开第一项</span>
+      <span><kbd>ESC</kbd> 关闭窗口</span>
     </div>
   </dialog>
 
   <!-- Image Lightbox -->
-  <dialog class="lightbox" aria-label="大图预览">
-    <button class="icon-button lightbox-close" aria-label="关闭"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  <dialog class="lightbox" aria-label="查看大图">
+    <button class="icon-button lightbox-close" aria-label="关闭大图"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <img alt="">
     <p></p>
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261128d" defer></script>
+  <script src="/js/lumina.js?v=20261128e" defer></script>
 </body>
 </html>
