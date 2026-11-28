@@ -17,7 +17,7 @@
       document.documentElement.dataset.bg = savedBg || 'sky';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261128e">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261129a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
@@ -166,10 +166,52 @@
       <span class="signature">Nozie.</span>
     </div>
 
+    <!-- Interactive Emoji Reactions Bar -->
+    <div class="article-reactions" id="article-reactions" aria-label="文章互动反馈">
+      <span class="reactions-label">觉得有收获？点个印记喵 ✨</span>
+      <div class="reactions-pills">
+        <button type="button" class="reaction-pill" data-reaction="rocket">
+          <span class="reaction-emoji">🚀</span>
+          <span class="reaction-text">醍醐灌顶</span>
+          <b class="reaction-count">0</b>
+        </button>
+        <button type="button" class="reaction-pill" data-reaction="heart">
+          <span class="reaction-emoji">❤️</span>
+          <span class="reaction-text">写得超棒</span>
+          <b class="reaction-count">0</b>
+        </button>
+        <button type="button" class="reaction-pill" data-reaction="fire">
+          <span class="reaction-emoji">🔥</span>
+          <span class="reaction-text">硬核干货</span>
+          <b class="reaction-count">0</b>
+        </button>
+        <button type="button" class="reaction-pill" data-reaction="cat">
+          <span class="reaction-emoji">🐱</span>
+          <span class="reaction-text">喵呜打卡</span>
+          <b class="reaction-count">0</b>
+        </button>
+      </div>
+    </div>
+
     <div class="article-bottom">
       <a class="btn-secondary" href="/library/">← 返回文章书架</a>
       <button class="btn-secondary share-button">复制文章链接 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
     </div>
+
+    <!-- GitHub Discussions / Utterances & Giscus Comments Section -->
+    <section class="article-comments" id="article-comments" aria-label="文章评论区">
+      <div class="comments-header">
+        <div>
+          <span class="eyebrow">GITHUB DISCUSSIONS & COMMENTS</span>
+          <h3>读者留言板</h3>
+        </div>
+        <div class="comments-tabs">
+          <button type="button" class="comment-engine-btn active" data-engine="utterances">GitHub Issues 评论</button>
+          <button type="button" class="comment-engine-btn" data-engine="giscus">GitHub Discussions</button>
+        </div>
+      </div>
+      <div class="comments-mount" id="comments-mount" data-repo="Nuoziy/Nuoziy.github.io"></div>
+    </section>
   </article>
 
   <aside class="article-aside">
@@ -323,6 +365,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261128e" defer></script>
+  <script src="/js/lumina.js?v=20261129a" defer></script>
 </body>
 </html>

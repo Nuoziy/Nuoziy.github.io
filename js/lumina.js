@@ -426,26 +426,62 @@
     });
   }
 
-  // ── 6. 120FPS Hardware-Accelerated SVG/CSS Knowledge Constellation ──
-  const starSvg = $('#starmap-svg'), starTooltip = $('#starmap-tooltip');
+  // ── 6. 120FPS Hardware-Accelerated SVG/CSS Knowledge Constellation (Auto-Generated from Real Posts) ──
+  const starSvg = $('#starmap-svg'), starTooltip = $('#starmap-tooltip'), starDataEl = $('#starmap-data');
   if (starSvg) {
     const NS = 'http://www.w3.org/2000/svg';
+    let realPosts = [];
+    try {
+      if (starDataEl) realPosts = JSON.parse(starDataEl.textContent || '[]');
+    } catch {}
+
+    const catColors = {
+      core: '#f59e0b',
+      '算法笔记': '#2979b8',
+      '深度学习': '#7a5ec7',
+      '生活随笔': '#c8527a'
+    };
+
+    // Build dynamic constellation from all real posts in Hexo
     const nodes = [
-      { id: 'core', label: 'Nozie 知识星系', col: '#f59e0b', r: 21, x: 370, y: 162, url: root + 'library/' },
-      { id: 'segtree', label: '线段树与懒标记', col: '#2979b8', r: 16, x: 185, y: 88, url: root + '2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/' },
-      { id: 'dynseg', label: '动态开点 / 主席树', col: '#2979b8', r: 14, x: 96, y: 174, url: root + '2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/' },
-      { id: 'scanline', label: '扫描线与面积并', col: '#2979b8', r: 13, x: 165, y: 266, url: root + '2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/' },
-      { id: 'cdq', label: 'CDQ分治 & 树状数组', col: '#2979b8', r: 15, x: 308, y: 58, url: root + '2024/07/29/CDQ%E5%88%86%E6%B2%BB/' },
-      { id: 'graph', label: '同余最短路 / Dijkstra', col: '#2979b8', r: 15, x: 335, y: 274, url: root + '2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/' },
-      { id: 'math', label: '数论 / 欧几里得 / CRT', col: '#2979b8', r: 14, x: 486, y: 66, url: root + '2024/07/24/shulun/' },
-      { id: 'dp', label: '动态规划 & LCIS', col: '#2979b8', r: 13, x: 482, y: 264, url: root + '2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/' },
-      { id: 'unet', label: 'U-Net 图像分割 & CNN', col: '#7a5ec7', r: 18, x: 615, y: 118, url: root + '2026/11/02/unet-learning-notes/' },
-      { id: 'night', label: '《失眠的信》夜读', col: '#c8527a', r: 14, x: 618, y: 238, url: root + '2024/07/25/%E6%9D%82%E5%BF%B5/' }
+      { id: 'core', label: 'Nozie 知识星系', col: catColors.core, r: 21, x: 370, y: 165, url: root + 'library/', tags: [] }
     ];
-    const edges = [
-      ['core', 'segtree'], ['core', 'cdq'], ['core', 'graph'], ['core', 'math'], ['core', 'dp'], ['core', 'unet'], ['core', 'night'],
-      ['segtree', 'dynseg'], ['segtree', 'scanline'], ['dynseg', 'scanline'], ['cdq', 'segtree'], ['graph', 'dp'], ['math', 'dp']
-    ];
+    const edges = [];
+
+    const total = realPosts.length || 1;
+    realPosts.forEach((p, idx) => {
+      // Distribute posts in dual concentric orbits so newly added posts automatically position cleanly
+      const isInner = idx % 2 === 0;
+      const angle = (idx / total) * Math.PI * 2 - Math.PI / 2;
+      const rx = isInner ? 175 : 285;
+      const ry = isInner ? 92 : 122;
+      const x = Math.round(370 + Math.cos(angle) * rx);
+      const y = Math.round(165 + Math.sin(angle) * ry);
+      const shortTitle = p.title.length > 13 ? p.title.slice(0, 12) + '…' : p.title;
+      const id = 'post-' + idx;
+      nodes.push({
+        id,
+        label: shortTitle,
+        fullTitle: p.title,
+        col: catColors[p.kind] || '#2979b8',
+        r: p.kind === '深度学习' ? 16 : isInner ? 15 : 13,
+        x: Math.max(48, Math.min(692, x)),
+        y: Math.max(34, Math.min(298, y)),
+        url: p.url,
+        kind: p.kind,
+        tags: p.tags || []
+      });
+      edges.push(['core', id]);
+    });
+
+    // Automatically connect posts that share at least one tag or belong to the same specialized topic
+    for (let i = 1; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const sharedTag = a.tags.some(t => b.tags.includes(t) && !['结合', '绿题', '题解汇总'].includes(t));
+        if (sharedTag) edges.push([a.id, b.id]);
+      }
+    }
 
     const edgeGroup = document.createElementNS(NS, 'g');
     const nodeGroup = document.createElementNS(NS, 'g');
@@ -478,7 +514,7 @@
 
       const floatG = document.createElementNS(NS, 'g');
       floatG.setAttribute('class', 'node-float');
-      floatG.style.animationDelay = `${(idx * 0.45).toFixed(2)}s`;
+      floatG.style.animationDelay = `${(idx * 0.38).toFixed(2)}s`;
 
       const halo = document.createElementNS(NS, 'circle');
       halo.setAttribute('class', 'halo');
@@ -493,7 +529,7 @@
       core.setAttribute('stroke-width', '2');
 
       const text = document.createElementNS(NS, 'text');
-      text.setAttribute('y', n.r + 17);
+      text.setAttribute('y', n.r + 16);
       text.textContent = n.label;
 
       floatG.append(halo, core, text);
@@ -506,7 +542,8 @@
         edgeEls.forEach(e => e.line.classList.toggle('active', e.a === n || e.b === n));
         if (starTooltip) {
           starTooltip.hidden = false;
-          starTooltip.textContent = `✦ 点击前往：${n.label}`;
+          const tagStr = n.tags && n.tags.length ? ` (${n.tags.slice(0, 3).map(t => '#' + t).join(' ')})` : '';
+          starTooltip.textContent = `✦ 点击阅读：${n.fullTitle || n.label}${tagStr}`;
           const stageRect = starSvg.getBoundingClientRect();
           starTooltip.style.left = `${(n.x / 740) * stageRect.width}px`;
           starTooltip.style.top = `${(n.y / 340) * stageRect.height}px`;
@@ -1098,13 +1135,64 @@
     document.addEventListener('visibilitychange', syncSnake);
   }
 
-  // ── 13. Article Reading Enhancements: Mac Geek Codeblocks & Copyable KaTeX ──
+  // ── 12b. Smooth Scroll-Reveal Spring Entrance Animation ──
+  if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    const revealTargets = $$('.bento-card, .journal-stream, .starmap-section, .upload-section, .profile-card, .aside-quote, .aside-tags, .post-row, .page-heading, .library-sidebar, .library-main, .archive-aside, .timeline, .gallery-item, .about-story, .about-link-card, .article-header, .article-sheet, .toc-wrap');
+    const revealObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+    revealTargets.forEach((el, idx) => {
+      const rect = el.getBoundingClientRect();
+      // Immediately show elements already inside the initial viewport without flicker
+      if (rect.top < innerHeight * 0.92) {
+        el.classList.add('is-revealed');
+      } else {
+        el.classList.add('reveal-item');
+        el.style.transitionDelay = `${Math.min(180, (idx % 4) * 45)}ms`;
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  // ── 13. Article Reading Enhancements: Mac Geek Codeblocks, Complexity, Line Numbers, Runner, Reactions & Comments ──
   const article = $('.article-body');
   if (!article) return;
+
+  const detectComplexity = code => {
+    const explicit = code.match(/O\([^)\n]{1,25}\)/i);
+    if (explicit) return explicit[0];
+    if (/pushup|pushdown|query\(|update\(|seg|tree\[|<<\s*1/i.test(code)) return 'O(N log N)';
+    if (/cdq|merge_sort/i.test(code)) return 'O(N log² N)';
+    if (/priority_queue|dijkstra/i.test(code)) return 'O(M log N)';
+    if (/exgcd|gcd\(/i.test(code)) return 'O(log N)';
+    if (/Conv2d|MaxPool2d|UNet/i.test(code)) return 'PyTorch Tensor';
+    const forLoops = (code.match(/\bfor\s*\(/g) || []).length;
+    if (forLoops >= 2) return 'O(N²)';
+    if (forLoops === 1) return 'O(N)';
+    return '';
+  };
 
   const setupCodeAndMath = () => {
     $$('figure.highlight', article).forEach(figure => {
       if ($('.code-header', figure)) return;
+      const pre = $('.code pre', figure) || $('pre', figure);
+      const rawCode = pre?.textContent || '';
+      const lang = [...figure.classList].find(c => c !== 'highlight')?.toUpperCase() || 'CODE';
+
+      // Wrap lines for line number support
+      if (pre && !pre.dataset.linesWrapped) {
+        pre.dataset.linesWrapped = 'true';
+        const lines = pre.innerHTML.replace(/\n$/, '').split('\n');
+        pre.innerHTML = lines.map((line, i) => `<span class="code-line-row" data-line="${i + 1}">${line || ' '}</span>`).join('\n');
+        figure.classList.add('show-line-numbers');
+      }
+
       const header = document.createElement('div');
       header.className = 'code-header';
 
@@ -1114,11 +1202,42 @@
       dots.className = 'mac-dots';
       dots.innerHTML = '<i></i><i></i><i></i>';
       const language = document.createElement('span');
-      language.textContent = [...figure.classList].find(c => c !== 'highlight')?.toUpperCase() || 'CODE';
+      language.textContent = lang;
       left.append(dots, language);
+
+      const complexity = detectComplexity(rawCode);
+      if (complexity) {
+        const badge = document.createElement('span');
+        badge.className = 'code-complexity';
+        badge.textContent = `⏱ ${complexity}`;
+        badge.title = '算法时间复杂度 / 模块标识';
+        left.append(badge);
+      }
 
       const actions = document.createElement('div');
       actions.className = 'code-actions';
+
+      const lineBtn = document.createElement('button');
+      lineBtn.className = 'code-linenum-btn active';
+      lineBtn.textContent = '# 行号';
+      lineBtn.title = '显示/隐藏代码行号';
+      lineBtn.addEventListener('click', () => {
+        const on = figure.classList.toggle('show-line-numbers');
+        lineBtn.classList.toggle('active', on);
+      });
+
+      const runBtn = document.createElement('button');
+      runBtn.className = 'code-run-btn';
+      runBtn.textContent = '▶ 在线运行';
+      runBtn.title = '自动复制代码并打开在线 IDE 沙盒运行';
+      runBtn.addEventListener('click', async () => {
+        try { await copy(rawCode); } catch {}
+        const isPy = /PY|PYTHON/i.test(lang) || /import torch|def /i.test(rawCode);
+        const sandboxUrl = isPy ? 'https://www.online-python.com/' : 'https://wandbox.org/';
+        toast('🚀 代码已复制，正在打开在线编译沙盒（直接 Ctrl+V 即可运行）');
+        window.open(sandboxUrl, '_blank', 'noopener,noreferrer');
+      });
+
       const foldBtn = document.createElement('button');
       foldBtn.className = 'code-fold';
       foldBtn.textContent = '折叠';
@@ -1132,7 +1251,7 @@
       copyBtn.textContent = '复制代码';
       copyBtn.addEventListener('click', async () => {
         try {
-          await copy($('.code pre', figure)?.textContent || $('pre', figure)?.textContent || '');
+          await copy(rawCode);
           copyBtn.textContent = '已复制 ✓';
           toast('📋 代码已复制到剪贴板');
           setTimeout(() => copyBtn.textContent = '复制代码', 2000);
@@ -1141,7 +1260,7 @@
         }
       });
 
-      actions.append(foldBtn, copyBtn);
+      actions.append(lineBtn, runBtn, foldBtn, copyBtn);
       header.append(left, actions);
       figure.prepend(header);
     });
@@ -1238,6 +1357,85 @@
       toast('请直接从地址栏复制链接');
     }
   });
+
+  // ── 14. Article Emoji Reactions & GitHub Comments (Utterances + Giscus) ──
+  const reactionsBox = $('#article-reactions');
+  if (reactionsBox) {
+    const pathKey = 'lumina-reactions:' + location.pathname;
+    let seedHash = 0;
+    for (let i = 0; i < location.pathname.length; i++) seedHash = (seedHash * 31 + location.pathname.charCodeAt(i)) & 0xffff;
+    const defaultState = {
+      counts: {
+        rocket: 3 + (seedHash % 6),
+        heart: 5 + ((seedHash >> 2) % 8),
+        fire: 2 + ((seedHash >> 4) % 5),
+        cat: 4 + ((seedHash >> 6) % 7)
+      },
+      active: {}
+    };
+    const state = storage.get(pathKey, defaultState);
+    $$('.reaction-pill', reactionsBox).forEach(btn => {
+      const key = btn.dataset.reaction;
+      const countEl = $('.reaction-count', btn);
+      const syncBtn = () => {
+        if (countEl) countEl.textContent = String(state.counts[key] || 0);
+        btn.classList.toggle('is-active', Boolean(state.active[key]));
+      };
+      syncBtn();
+      btn.addEventListener('click', () => {
+        if (state.active[key]) {
+          state.active[key] = false;
+          state.counts[key] = Math.max(0, (state.counts[key] || 1) - 1);
+        } else {
+          state.active[key] = true;
+          state.counts[key] = (state.counts[key] || 0) + 1;
+          btn.classList.remove('bump');
+          void btn.offsetWidth;
+          btn.classList.add('bump');
+          toast(`✨ 感谢你的「${$('.reaction-text', btn)?.textContent || '点赞'}」印记喵！`);
+        }
+        storage.set(pathKey, state);
+        syncBtn();
+      });
+    });
+  }
+
+  const commentsMount = $('#comments-mount');
+  if (commentsMount) {
+    const repo = commentsMount.dataset.repo || 'Nuoziy/Nuoziy.github.io';
+    let currentEngine = storage.get('lumina-comment-engine', 'utterances');
+    const mountComments = engine => {
+      currentEngine = engine;
+      storage.set('lumina-comment-engine', engine);
+      $$('.comment-engine-btn').forEach(b => b.classList.toggle('active', b.dataset.engine === engine));
+      commentsMount.replaceChildren();
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const script = document.createElement('script');
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      if (engine === 'giscus') {
+        script.src = 'https://giscus.app/client.js';
+        script.setAttribute('data-repo', repo);
+        script.setAttribute('data-mapping', 'pathname');
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'top');
+        script.setAttribute('data-theme', isDark ? 'transparent_dark' : 'light');
+        script.setAttribute('data-lang', 'zh-CN');
+      } else {
+        script.src = 'https://utteranc.es/client.js';
+        script.setAttribute('repo', repo);
+        script.setAttribute('issue-term', 'pathname');
+        script.setAttribute('label', '💬 博客评论');
+        script.setAttribute('theme', isDark ? 'github-dark' : 'github-light');
+      }
+      commentsMount.append(script);
+    };
+    $$('.comment-engine-btn').forEach(btn => btn.addEventListener('click', () => mountComments(btn.dataset.engine)));
+    mountComments(currentEngine);
+    themeToggle?.addEventListener('click', () => setTimeout(() => mountComments(currentEngine), 50));
+  }
 
   let tick = false;
   const updateReading = () => {
