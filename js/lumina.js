@@ -21,7 +21,7 @@
     el.textContent = message;
     el.classList.add('visible');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('visible'), 2300);
   };
 
   const copy = async text => {
@@ -36,140 +36,75 @@
     if (!success) throw new Error('Copy unavailable');
   };
 
-  // ── 1. Multi-Mode Wallpaper Switcher ──
+  // ── 1. Four-Season Scene Switcher (Sky -> Winter -> Sakura -> Live Video) ──
+  const scenes = [
+    { id: 'sky', label: '苍穹', msg: '🌌 苍穹之海 · 天青画卷' },
+    { id: 'winter', label: '初雪', msg: '❄️ 窗畔初雪 · 星紫画卷' },
+    { id: 'sakura', label: '樱霞', msg: '🌸 花影暖阳 · 绯粉画卷' },
+    { id: 'video', label: '动态', msg: '✨ 动态壁纸 · 与你相恋到生命尽头' }
+  ];
   const wallpaperVideo = $('#wallpaper-video');
-  const syncWallpaper = (announce = false) => {
-    const mode = document.documentElement.dataset.bg || 'sky';
-    const label = $('.bg-mode-label');
-    if (label) label.textContent = mode === 'video' ? '切换苍穹画卷' : '切换动态壁纸';
-    if (!wallpaperVideo) return;
-    if (mode === 'video' && !reducedMotion.matches) {
-      if (!wallpaperVideo.getAttribute('src')) wallpaperVideo.src = wallpaperVideo.dataset.src;
-      wallpaperVideo.muted = true;
-      wallpaperVideo.play().catch(() => {});
-      if (announce) toast('✨ 已切换至动态视频壁纸');
-    } else {
-      wallpaperVideo.pause();
-      if (announce) toast('🌌 已切换至《云与海》苍穹画卷');
-    }
-  };
-
-  const toggleWallpaper = () => {
-    const next = document.documentElement.dataset.bg === 'video' ? 'sky' : 'video';
-    document.documentElement.dataset.bg = next;
-    try { localStorage.setItem('lumina-bg', next); } catch {}
-    syncWallpaper(true);
-  };
-
-  $$('.bg-toggle, .bg-switch-pill').forEach(btn => btn.addEventListener('click', toggleWallpaper));
-  if (wallpaperVideo) {
-    wallpaperVideo.addEventListener('error', () => {
-      document.documentElement.dataset.bg = 'sky';
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) wallpaperVideo.pause();
-      else syncWallpaper(false);
-    });
-  }
-  syncWallpaper(false);
-
-  // ── 2. Full-Screen 100vh Cinematic Hero Cover & Typewriter ──
-  const cover = $('#cinematic-cover');
-  if (cover) {
-    const enterBlog = () => {
-      const target = $('#blog');
-      if (target) {
-        const y = target.getBoundingClientRect().top + scrollY - 84;
-        window.scrollTo({ top: Math.max(0, y), behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  const syncScene = (announce = false) => {
+    const currentId = document.documentElement.dataset.scene || 'sky';
+    const current = scenes.find(s => s.id === currentId) || scenes[0];
+    const labelEl = $('#scene-label');
+    if (labelEl) labelEl.textContent = current.label;
+    if (wallpaperVideo) {
+      if (current.id === 'video' && !reducedMotion.matches) {
+        if (!wallpaperVideo.getAttribute('src')) wallpaperVideo.src = wallpaperVideo.dataset.src;
+        wallpaperVideo.muted = true;
+        wallpaperVideo.play().catch(() => {});
+      } else {
+        wallpaperVideo.pause();
       }
-    };
-    ['#cover-enter-btn', '#cover-scroll-btn', '#cover-chevron-btn'].forEach(sel => {
-      $(sel)?.addEventListener('click', enterBlog);
-    });
-    $('#cover-enter-btn')?.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterBlog(); }
-    });
-
-    let scrollTick = false;
-    const updateCoverParallax = () => {
-      const h = Math.max(1, cover.offsetHeight);
-      const progress = Math.min(1, Math.max(0, scrollY / h));
-      document.documentElement.style.setProperty('--cover-progress', String(progress));
-      scrollTick = false;
-    };
-    addEventListener('scroll', () => {
-      if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateCoverParallax); }
-    }, { passive: true });
-    addEventListener('resize', updateCoverParallax);
-    updateCoverParallax();
-  }
-
-  const typewriterEl = $('#hero-typewriter');
-  if (typewriterEl && !reducedMotion.matches) {
-    let quotes = [];
-    try { quotes = JSON.parse(typewriterEl.dataset.quotes || '[]'); } catch {}
-    if (quotes.length > 1) {
-      let qIndex = 0, charIndex = quotes[0].length, deleting = true;
-      const tickQuote = () => {
-        const current = quotes[qIndex];
-        if (deleting) {
-          charIndex--;
-          typewriterEl.textContent = `“${current.slice(0, charIndex)}”`;
-          if (charIndex <= 0) {
-            deleting = false;
-            qIndex = (qIndex + 1) % quotes.length;
-            setTimeout(tickQuote, 350);
-          } else {
-            setTimeout(tickQuote, 36);
-          }
-        } else {
-          charIndex++;
-          typewriterEl.textContent = `“${current.slice(0, charIndex)}”`;
-          if (charIndex >= current.length) {
-            deleting = true;
-            setTimeout(tickQuote, 3800);
-          } else {
-            setTimeout(tickQuote, 72);
-          }
-        }
-      };
-      setTimeout(tickQuote, 3500);
     }
-  }
+    if (announce) toast(current.msg);
+  };
 
-  // ── 3. Gentle Ambient Snow Canvas ──
+  const cycleScene = () => {
+    const currentId = document.documentElement.dataset.scene || 'sky';
+    const idx = scenes.findIndex(s => s.id === currentId);
+    const next = scenes[(idx + 1) % scenes.length];
+    document.documentElement.dataset.scene = next.id;
+    try { localStorage.setItem('lumina-scene', next.id); } catch {}
+    syncScene(true);
+  };
+
+  $$('.scene-toggle').forEach(btn => btn.addEventListener('click', cycleScene));
+  syncScene(false);
+
+  // ── 2. Gentle Ambient Snow Canvas (Throttled & GPU Friendly) ──
   const snow = $('#snow'), snowContext = snow?.getContext('2d');
   if (snowContext) {
     let flakes = [], w = 0, h = 0, frame = 0, last = 0;
     const resizeSnow = () => {
       w = innerWidth;
       h = innerHeight;
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      snow.width = w * dpr;
-      snow.height = h * dpr;
-      snowContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.max(18, Math.min(46, Math.round(w * h / 32000)));
+      snow.width = w;
+      snow.height = h;
+      const count = Math.max(14, Math.min(34, Math.round(w * h / 45000)));
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.7 + Math.random() * 1.6,
-        speed: 8 + Math.random() * 14,
+        r: 0.8 + Math.random() * 1.5,
+        speed: 9 + Math.random() * 13,
         phase: Math.random() * 6.28,
-        alpha: 0.22 + Math.random() * 0.42
+        alpha: 0.22 + Math.random() * 0.38
       }));
     };
     const drawSnow = time => {
       const delta = Math.min((time - last) / 1000 || 0.016, 0.05);
       last = time;
       snowContext.clearRect(0, 0, w, h);
+      snowContext.fillStyle = '#ffffff';
       for (const flake of flakes) {
         flake.phase += delta * 0.35;
-        flake.x += (Math.sin(flake.phase) * 4 - 0.8) * delta;
+        flake.x += (Math.sin(flake.phase) * 3.5 - 0.6) * delta;
         flake.y += flake.speed * delta;
         if (flake.y > h + 5) { flake.y = -5; flake.x = Math.random() * w; }
         if (flake.x < -5) flake.x = w + 5;
+        snowContext.globalAlpha = flake.alpha;
         snowContext.beginPath();
-        snowContext.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
         snowContext.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
         snowContext.fill();
       }
@@ -188,26 +123,23 @@
     syncSnow();
     addEventListener('resize', resizeSnow);
     document.addEventListener('visibilitychange', syncSnow);
-    reducedMotion.addEventListener('change', syncSnow);
   }
 
-  // ── 4. Starlight Cursor Trail & Click Sparkle Fireworks ──
+  // ── 3. Starlight Cursor Trail & Click Fireworks (Sleeps at 0 CPU when idle) ──
   const cursorCanvas = $('#starlight-cursor'), cursorCtx = cursorCanvas?.getContext('2d');
   if (cursorCtx && !reducedMotion.matches) {
     let cw = 0, ch = 0, particles = [], animId = 0;
-    const palette = ['#63b3ed', '#93c5fd', '#b794f4', '#f687b3', '#fde047'];
+    const palette = ['#63b3ed', '#a5b4fc', '#c4b5fd', '#f9a8d4', '#fde047'];
     const resizeCursor = () => {
       cw = innerWidth;
       ch = innerHeight;
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      cursorCanvas.width = cw * dpr;
-      cursorCanvas.height = ch * dpr;
-      cursorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cursorCanvas.width = cw;
+      cursorCanvas.height = ch;
     };
     resizeCursor();
     addEventListener('resize', resizeCursor);
 
-    const drawStarShape = (ctx, x, y, r, color, alpha, rot) => {
+    const drawStar = (ctx, x, y, r, color, alpha, rot) => {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
@@ -236,65 +168,57 @@
           particles.splice(i, 1);
           continue;
         }
-        drawStarShape(cursorCtx, p.x, p.y, p.size * p.life, p.color, p.life, p.rot);
+        drawStar(cursorCtx, p.x, p.y, p.size * p.life, p.color, p.life, p.rot);
       }
-      if (particles.length > 0) {
-        animId = requestAnimationFrame(stepParticles);
-      } else {
-        animId = 0;
-      }
+      animId = particles.length > 0 ? requestAnimationFrame(stepParticles) : 0;
     };
 
-    const wakeLoop = () => {
-      if (!animId) animId = requestAnimationFrame(stepParticles);
-    };
-
-    let lastTrailTime = 0;
+    let lastTrail = 0;
     addEventListener('pointermove', e => {
       if (e.pointerType === 'touch') return;
       const now = performance.now();
-      if (now - lastTrailTime < 28) return;
-      lastTrailTime = now;
+      if (now - lastTrail < 34) return;
+      lastTrail = now;
       particles.push({
-        x: e.clientX + (Math.random() - 0.5) * 8,
-        y: e.clientY + (Math.random() - 0.5) * 8,
-        vx: (Math.random() - 0.5) * 0.9,
-        vy: -0.3 + Math.random() * 0.9,
+        x: e.clientX,
+        y: e.clientY,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -0.2 + Math.random() * 0.8,
         gravity: 0.02,
-        size: 3.5 + Math.random() * 3.5,
+        size: 3.2 + Math.random() * 3,
         color: palette[Math.floor(Math.random() * palette.length)],
-        life: 0.95,
-        decay: 0.028 + Math.random() * 0.015,
+        life: 0.9,
+        decay: 0.032,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 0.08
       });
-      if (particles.length > 90) particles.shift();
-      wakeLoop();
+      if (particles.length > 70) particles.shift();
+      if (!animId) animId = requestAnimationFrame(stepParticles);
     }, { passive: true });
 
     addEventListener('pointerdown', e => {
-      for (let i = 0; i < 14; i++) {
-        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
-        const speed = 1.4 + Math.random() * 2.8;
+      for (let i = 0; i < 12; i++) {
+        const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.4 + Math.random() * 2.4;
         particles.push({
           x: e.clientX,
           y: e.clientY,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.4,
+          vy: Math.sin(angle) * speed - 0.3,
           gravity: 0.05,
-          size: 4.5 + Math.random() * 4.5,
+          size: 4 + Math.random() * 4,
           color: palette[i % palette.length],
           life: 1,
-          decay: 0.024 + Math.random() * 0.014,
+          decay: 0.028,
           rot: Math.random() * Math.PI,
-          vrot: (Math.random() - 0.5) * 0.14
+          vrot: (Math.random() - 0.5) * 0.12
         });
       }
-      wakeLoop();
+      if (!animId) animId = requestAnimationFrame(stepParticles);
     }, { passive: true });
   }
 
-  // ── 5. Real Web Audio API Spectrum Visualizer & Multi-Track Music Capsule ──
+  // ── 4. Persistent Web Audio API Spectrum Music Capsule ──
   const audio = $('#bgm-audio'), capsule = $('#music-capsule'), playBtn = $('#music-play-btn');
   const musicBar = $('#music-bar'), musicFill = $('#music-bar-fill'), musicTime = $('#music-time');
   const trackTitleEl = $('#music-track-title'), nextTrackBtn = $('#music-next-btn');
@@ -303,8 +227,8 @@
 
   const playlist = [
     { title: '随风而栖的旋律', url: root + 'aaa.mp3', rate: 1.0 },
-    { title: '夜航星 · 慢速八音盒', url: root + 'aaa.mp3', rate: 0.86 },
-    { title: '晴空圆舞曲 · 轻快版', url: root + 'aaa.mp3', rate: 1.12 }
+    { title: '夜航星 · 八音盒', url: root + 'aaa.mp3', rate: 0.86 },
+    { title: '晴空圆舞曲', url: root + 'aaa.mp3', rate: 1.12 }
   ];
   let trackIdx = storage.get('lumina-track-idx', 0) % playlist.length;
 
@@ -316,23 +240,17 @@
 
   if (audio && capsule) {
     if (storage.get('lumina-music-collapsed', false)) capsule.classList.add('is-collapsed');
-
     const loadTrack = (idx, autoPlay = false) => {
       trackIdx = (idx + playlist.length) % playlist.length;
       storage.set('lumina-track-idx', trackIdx);
       const track = playlist[trackIdx];
-      if (!audio.getAttribute('src') || !audio.src.endsWith('aaa.mp3')) {
-        audio.src = track.url;
-      }
+      if (!audio.getAttribute('src') || !audio.src.endsWith('aaa.mp3')) audio.src = track.url;
       audio.playbackRate = track.rate;
       if (trackTitleEl) trackTitleEl.textContent = track.title;
-      if (autoPlay) {
-        audio.play().catch(() => {});
-      }
+      if (autoPlay) audio.play().catch(() => {});
     };
     loadTrack(trackIdx, false);
 
-    // Web Audio API Analyser
     let audioCtx = null, analyser = null, dataArray = null, specFrame = 0;
     const ensureAnalyser = () => {
       if (audioCtx || !window.AudioContext) return;
@@ -352,10 +270,8 @@
       if (!specCtx || !spectrumCanvas) return;
       const w = spectrumCanvas.width, h = spectrumCanvas.height;
       specCtx.clearRect(0, 0, w, h);
-      const bars = 22, gap = 2, barWidth = (w - gap * (bars - 1)) / bars;
-      if (analyser && !audio.paused) {
-        analyser.getByteFrequencyData(dataArray);
-      }
+      const bars = 20, gap = 2, barWidth = (w - gap * (bars - 1)) / bars;
+      if (analyser && !audio.paused) analyser.getByteFrequencyData(dataArray);
       for (let i = 0; i < bars; i++) {
         let val = 0.16;
         if (analyser && !audio.paused && dataArray) {
@@ -364,18 +280,10 @@
           val = 0.2 + 0.65 * Math.abs(Math.sin(performance.now() * 0.005 + i * 0.45));
         }
         const bh = Math.max(3, Math.round(val * h));
-        const x = i * (barWidth + gap), y = h - bh;
-        const grad = specCtx.createLinearGradient(0, h, 0, 0);
-        grad.addColorStop(0, '#2979b8');
-        grad.addColorStop(1, '#a78bfa');
-        specCtx.fillStyle = grad;
-        specCtx.beginPath();
-        specCtx.roundRect ? specCtx.roundRect(x, y, barWidth, bh, 2) : specCtx.rect(x, y, barWidth, bh);
-        specCtx.fill();
+        specCtx.fillStyle = '#3b95dc';
+        specCtx.fillRect(i * (barWidth + gap), h - bh, barWidth, bh);
       }
-      if (!audio.paused) {
-        specFrame = requestAnimationFrame(drawSpectrum);
-      }
+      if (!audio.paused) specFrame = requestAnimationFrame(drawSpectrum);
     };
     drawSpectrum();
 
@@ -389,7 +297,7 @@
           capsule.classList.add('is-playing');
           cancelAnimationFrame(specFrame);
           specFrame = requestAnimationFrame(drawSpectrum);
-        }).catch(() => toast('音频加载中，请再点一次播放'));
+        }).catch(() => toast('请再点一次播放音频'));
       } else {
         audio.pause();
         capsule.classList.remove('is-playing');
@@ -405,7 +313,7 @@
     }));
     nextTrackBtn?.addEventListener('click', () => {
       loadTrack(trackIdx + 1, true);
-      toast(`🎵 已切换曲风：${playlist[trackIdx].title}`);
+      toast(`🎵 ${playlist[trackIdx].title}`);
     });
     audio.addEventListener('play', () => {
       capsule.classList.add('is-playing');
@@ -425,308 +333,70 @@
     musicBar?.addEventListener('click', e => {
       if (!audio.duration) return;
       const rect = musicBar.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      audio.currentTime = ratio * audio.duration;
+      audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
     });
     collapseBtn?.addEventListener('click', () => {
-      const collapsed = capsule.classList.toggle('is-collapsed');
-      storage.set('lumina-music-collapsed', collapsed);
+      storage.set('lumina-music-collapsed', capsule.classList.toggle('is-collapsed'));
     });
   }
 
-  // ── 6. Interactive Knowledge Constellation (Skill Star Map) ──
-  const starCanvas = $('#starmap-canvas'), starCtx = starCanvas?.getContext('2d'), starTooltip = $('#starmap-tooltip');
-  if (starCanvas && starCtx) {
-    const nodes = [
-      { id: 'core', label: 'Nozie 知识星系', cat: 'core', r: 22, x: 0.5, y: 0.48, url: root + 'library/' },
-      { id: 'segtree', label: '线段树与懒标记', cat: 'algo', r: 16, x: 0.25, y: 0.28, url: root + '2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/' },
-      { id: 'dynseg', label: '动态开点 / 主席树', cat: 'algo', r: 14, x: 0.14, y: 0.52, url: root + '2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/' },
-      { id: 'scanline', label: '扫描线与面积并', cat: 'algo', r: 13, x: 0.22, y: 0.78, url: root + '2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/' },
-      { id: 'cdq', label: 'CDQ分治 & 树状数组', cat: 'algo', r: 15, x: 0.42, y: 0.18, url: root + '2024/07/29/CDQ%E5%88%86%E6%B2%BB/' },
-      { id: 'graph', label: '同余最短路 / Dijkstra', cat: 'algo', r: 15, x: 0.46, y: 0.82, url: root + '2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/' },
-      { id: 'math', label: '数论 / 欧几里得 / CRT', cat: 'algo', r: 14, x: 0.65, y: 0.2, url: root + '2024/07/24/shulun/' },
-      { id: 'dp', label: '动态规划 & LCIS', cat: 'algo', r: 13, x: 0.64, y: 0.78, url: root + '2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/' },
-      { id: 'unet', label: 'U-Net 图像分割 & CNN', cat: 'dl', r: 18, x: 0.82, y: 0.36, url: root + '2026/11/02/unet-learning-notes/' },
-      { id: 'night', label: '《失眠的信》夜读', cat: 'life', r: 14, x: 0.83, y: 0.7, url: root + '2024/07/25/%E6%9D%82%E5%BF%B5/' }
-    ];
-    const edges = [
-      ['core', 'segtree'], ['core', 'cdq'], ['core', 'graph'], ['core', 'math'], ['core', 'dp'], ['core', 'unet'], ['core', 'night'],
-      ['segtree', 'dynseg'], ['segtree', 'scanline'], ['dynseg', 'scanline'], ['cdq', 'segtree'], ['graph', 'dp'], ['math', 'dp']
-    ];
-    const colors = { core: '#f59e0b', algo: '#2979b8', dl: '#7a5ec7', life: '#c8527a' };
-    let sw = 760, sh = 340, hoveredNode = null, draggedNode = null, dragMoved = false;
-
-    const resizeStarMap = () => {
-      const rect = starCanvas.parentElement.getBoundingClientRect();
-      sw = Math.max(300, rect.width);
-      sh = Math.max(260, rect.height);
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      starCanvas.width = sw * dpr;
-      starCanvas.height = sh * dpr;
-      starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      nodes.forEach((n, i) => {
-        if (n.px === undefined) {
-          n.px = n.x * sw;
-          n.py = n.y * sh;
-          n.phase = i * 0.9;
-        } else {
-          n.px = Math.min(sw - 30, Math.max(30, n.px));
-          n.py = Math.min(sh - 30, Math.max(30, n.py));
-        }
-      });
-    };
-    resizeStarMap();
-    addEventListener('resize', resizeStarMap);
-
-    const findNode = id => nodes.find(n => n.id === id);
-
-    const drawStarMap = time => {
-      starCtx.clearRect(0, 0, sw, sh);
-      const isDark = document.documentElement.dataset.theme === 'dark';
-
-      // Gentle float
-      nodes.forEach(n => {
-        if (n !== draggedNode) {
-          n.drawX = n.px + Math.sin(time * 0.0012 + n.phase) * 3.5;
-          n.drawY = n.py + Math.cos(time * 0.0015 + n.phase) * 3.5;
-        } else {
-          n.drawX = n.px;
-          n.drawY = n.py;
-        }
-      });
-
-      // Edges
-      edges.forEach(([aId, bId]) => {
-        const a = findNode(aId), b = findNode(bId);
-        if (!a || !b) return;
-        const active = hoveredNode && (hoveredNode === a || hoveredNode === b);
-        starCtx.beginPath();
-        starCtx.moveTo(a.drawX, a.drawY);
-        starCtx.lineTo(b.drawX, b.drawY);
-        starCtx.strokeStyle = active
-          ? (isDark ? 'rgba(99, 179, 237, 0.75)' : 'rgba(41, 121, 184, 0.65)')
-          : (isDark ? 'rgba(148, 184, 224, 0.18)' : 'rgba(41, 121, 184, 0.18)');
-        starCtx.lineWidth = active ? 2.2 : 1.2;
-        starCtx.stroke();
-      });
-
-      // Nodes
-      nodes.forEach(n => {
-        const isHover = hoveredNode === n;
-        const col = colors[n.cat] || colors.algo;
-        const radius = isHover ? n.r * 1.18 : n.r;
-
-        // Outer halo
-        starCtx.beginPath();
-        starCtx.arc(n.drawX, n.drawY, radius + (isHover ? 9 : 5), 0, Math.PI * 2);
-        starCtx.fillStyle = col + (isHover ? '38' : '1c');
-        starCtx.fill();
-
-        // Core sphere
-        starCtx.beginPath();
-        starCtx.arc(n.drawX, n.drawY, radius, 0, Math.PI * 2);
-        starCtx.fillStyle = col;
-        starCtx.fill();
-        starCtx.lineWidth = 2;
-        starCtx.strokeStyle = '#ffffff';
-        starCtx.stroke();
-
-        // Label
-        starCtx.font = `${isHover ? '700' : '600'} 12px "Inter", "Microsoft YaHei", sans-serif`;
-        starCtx.textAlign = 'center';
-        starCtx.fillStyle = isDark ? '#ebf2fa' : '#152336';
-        starCtx.fillText(n.label, n.drawX, n.drawY + radius + 16);
-      });
-
-      requestAnimationFrame(drawStarMap);
-    };
-    requestAnimationFrame(drawStarMap);
-
-    const nodeAtPos = (x, y) => {
-      for (let i = nodes.length - 1; i >= 0; i--) {
-        const n = nodes[i];
-        const dx = x - (n.drawX || n.px), dy = y - (n.drawY || n.py);
-        if (Math.hypot(dx, dy) <= n.r + 8) return n;
-      }
-      return null;
-    };
-
-    starCanvas.addEventListener('pointermove', e => {
-      const rect = starCanvas.getBoundingClientRect();
-      const x = e.clientX - rect.left, y = e.clientY - rect.top;
-      if (draggedNode) {
-        dragMoved = true;
-        draggedNode.px = Math.min(sw - 24, Math.max(24, x));
-        draggedNode.py = Math.min(sh - 24, Math.max(24, y));
-      }
-      hoveredNode = nodeAtPos(x, y);
-      starCanvas.style.cursor = draggedNode ? 'grabbing' : hoveredNode ? 'pointer' : 'grab';
-      if (starTooltip) {
-        if (hoveredNode) {
-          starTooltip.hidden = false;
-          starTooltip.textContent = `✦ 点击前往：${hoveredNode.label}`;
-          starTooltip.style.left = `${hoveredNode.drawX}px`;
-          starTooltip.style.top = `${hoveredNode.drawY}px`;
-        } else {
-          starTooltip.hidden = true;
-        }
-      }
-    });
-
-    starCanvas.addEventListener('pointerdown', e => {
-      const rect = starCanvas.getBoundingClientRect();
-      const hit = nodeAtPos(e.clientX - rect.left, e.clientY - rect.top);
-      if (hit) {
-        draggedNode = hit;
-        dragMoved = false;
-      }
-    });
-
-    addEventListener('pointerup', () => {
-      if (draggedNode && !dragMoved && draggedNode.url) {
-        location.href = draggedNode.url;
-      }
-      draggedNode = null;
-    });
-  }
-
-  // ── 7. Interactive Witch / Neko Mascot Companion ──
-  const mascotWidget = $('#mascot-widget'), mascotSpeech = $('#mascot-speech'), mascotBtn = $('#mascot-btn'), mascotToggle = $('#mascot-toggle-bubble');
+  // ── 5. Minimalist Mascot Companion ──
+  const mascotWidget = $('#mascot-widget'), mascotSpeech = $('#mascot-speech'), mascotBtn = $('#mascot-btn');
   let triggerRandomApple = () => {};
+  let speakTimer = 0;
   const mascotLines = [
-    '喵呜～今天也在写线段树吗？记得 pushdown 懒标记不要漏掉哦 ✨',
-    '点击创作足迹的任意小方格，就能放一颗红苹果 🍎 给小蛇吃喵！',
-    '你知道吗？文章里的所有数学公式，点一下就能直接复制 LaTeX 源码喵～',
-    '“不执笔墨，便化丹青。” 累了的话，点右下角的唱片听听歌吧 🎵',
-    'U-Net 的跳跃连接就像记忆的桥梁，把浅层的细节送到深层的语义里喵～',
-    '按 Ctrl + K 可以直接召唤全站搜索魔法阵哦 🔍'
+    '喵呜～线段树 pushdown 懒标记一定不要漏掉哦 ✨',
+    '点创作足迹的任意小格子，就能放红苹果 🍎 喂小蛇喵！',
+    '文章里的数学公式，点一下就能直接复制 LaTeX 源码喵～',
+    '右上角的画卷按钮，可以切换苍穹、初雪、樱霞和动态壁纸哦 🎨',
+    '鼠标指到文章代码块里的某一行，会有聚光灯高亮喵 💡'
   ];
   let lineIdx = 0;
 
   if (mascotWidget && mascotSpeech) {
-    if (storage.get('lumina-mascot-hidden', false)) mascotWidget.classList.add('bubble-hidden');
+    const popSpeech = text => {
+      if (text) mascotSpeech.textContent = text;
+      mascotWidget.classList.add('is-speaking');
+      clearTimeout(speakTimer);
+      speakTimer = setTimeout(() => mascotWidget.classList.remove('is-speaking'), 4200);
+    };
     const nextQuote = () => {
       lineIdx = (lineIdx + 1) % mascotLines.length;
-      mascotSpeech.textContent = mascotLines[lineIdx];
-      mascotWidget.classList.remove('bubble-hidden');
+      popSpeech(mascotLines[lineIdx]);
     };
     mascotBtn?.addEventListener('click', nextQuote);
-    mascotToggle?.addEventListener('click', () => {
-      const hidden = mascotWidget.classList.toggle('bubble-hidden');
-      storage.set('lumina-mascot-hidden', hidden);
-    });
     $$('[data-mascot-action]').forEach(btn => btn.addEventListener('click', () => {
       const action = btn.dataset.mascotAction;
       if (action === 'quote') nextQuote();
-      else if (action === 'bg') toggleWallpaper();
+      else if (action === 'scene') cycleScene();
       else if (action === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
       else if (action === 'apple') {
-        const heatmap = $('.upload-section');
+        const heatmap = $('.tile-heatmap');
         if (heatmap) {
           heatmap.scrollIntoView({ behavior: 'smooth', block: 'center' });
           triggerRandomApple();
         } else {
-          location.href = root + '#journal';
+          navigateTo(root);
         }
       }
     }));
   }
 
-  // ── 8. Theme Toggle & Mobile Menu ──
+  // ── 6. Theme Toggle, Search & Lightbox (Global) ──
   const themeToggle = $('.theme-toggle');
-  const syncThemeLabel = () => themeToggle?.setAttribute('aria-label', document.documentElement.dataset.theme === 'dark' ? '切换为浅色主题' : '切换为深色主题');
-  syncThemeLabel();
   themeToggle?.addEventListener('click', () => {
     const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('lumina-theme', theme); } catch {}
-    syncThemeLabel();
-    toast(theme === 'dark' ? '🌙 已开启深色夜读模式' : '☀️ 已切换至浅色晴空模式');
+    toast(theme === 'dark' ? '🌙 夜读模式' : '☀️ 晴空模式');
   });
 
   $('.menu-toggle')?.addEventListener('click', event => {
     const button = event.currentTarget, nav = $('.mobile-nav'), open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
-    button.setAttribute('aria-label', open ? '收起菜单' : '展开菜单');
     if (nav) nav.hidden = !open;
   });
 
-  $$('.to-top').forEach(button => button.addEventListener('click', () => window.scrollTo({
-    top: 0,
-    behavior: reducedMotion.matches ? 'instant' : 'smooth'
-  })));
-
-  // ── 9. Article Lists, Filtering & View Switcher ──
-  const list = $('.post-list');
-  let filter = 'all', tag = '', limit = list?.dataset.pageSize ? Number(list.dataset.pageSize) : Infinity;
-  const rows = list ? $$('.post-row', list) : [];
-  const saved = () => storage.get('lumina-saved', []);
-  const updateSavedCount = () => {
-    const count = saved().filter(url => rows.some(row => $('.row-content h3 a', row)?.pathname === url)).length;
-    $$('.saved-count').forEach(el => { el.textContent = count; });
-  };
-  const updateList = () => {
-    const bookmarks = saved();
-    const matches = rows.filter(row => {
-      const kindMatch = filter === 'all' || (filter === 'saved' ? bookmarks.includes($('.row-content h3 a', row)?.pathname) : row.dataset.kind === filter);
-      const tagMatch = !tag || $$('.row-tags a', row).some(a => a.textContent.trim() === '# ' + tag) || row.dataset.tags.split(' ').includes(tag);
-      return kindMatch && tagMatch;
-    });
-    rows.forEach(row => { row.hidden = true; });
-    matches.slice(0, limit).forEach(row => { row.hidden = false; });
-    $$('[data-filter]').forEach(button => {
-      const active = button.dataset.filter === filter && !tag;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    $$('[data-tag]').forEach(button => {
-      const active = button.dataset.tag === tag;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-    const more = $('.load-more'), empty = $('.filter-empty'), end = $('.list-end');
-    if (more) more.hidden = matches.length <= limit;
-    if (empty) empty.hidden = matches.length !== 0;
-    if (end) end.hidden = matches.length === 0 || matches.length > limit;
-    const title = $('#collection-title');
-    if (title) {
-      title.textContent = tag ? '# ' + tag : filter === 'all' ? '全部文章' : filter === 'saved' ? '本地收藏' : filter;
-      const count = document.createElement('small');
-      count.textContent = `${matches.length} 篇`;
-      title.append(count);
-    }
-    updateSavedCount();
-  };
-  $$('[data-filter]').forEach(button => button.addEventListener('click', () => {
-    filter = button.dataset.filter;
-    tag = '';
-    limit = list?.dataset.pageSize ? Number(list.dataset.pageSize) : Infinity;
-    updateList();
-  }));
-  $$('[data-tag]').forEach(button => button.addEventListener('click', () => {
-    tag = tag === button.dataset.tag ? '' : button.dataset.tag;
-    filter = 'all';
-    updateList();
-  }));
-  $('.reset-filter')?.addEventListener('click', () => { filter = 'all'; tag = ''; updateList(); });
-  $('.load-more')?.addEventListener('click', () => { limit += Number(list.dataset.pageSize); updateList(); });
-  if (list) updateList();
-
-  const setView = view => {
-    list?.classList.toggle('grid-view', view === 'grid');
-    $$('[data-view]').forEach(button => {
-      const active = button.dataset.view === view;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-  };
-  $$('[data-view]').forEach(button => button.addEventListener('click', () => {
-    setView(button.dataset.view);
-    storage.set('lumina-view', button.dataset.view);
-  }));
-  if ($('[data-view]')) setView(storage.get('lumina-view', 'list'));
-
-  // ── 10. Instant Search Modal ──
   const searchDialog = $('.search-dialog'), searchInput = $('#search-input'), results = $('#search-results');
   const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let searchData = null, request = null;
@@ -749,552 +419,690 @@
         post,
         score: words.every(word => haystack.includes(word)) ? words.reduce((n, word) => n + (title.includes(word) ? 10 : 0) + (tags.includes(word) ? 5 : 0) + 1, 0) : 0
       };
-    }).filter(item => !words.length || item.score).sort((a, b) => b.score - a.score).slice(0, 20);
-    $('.search-caption').textContent = query ? `找到 ${found.length} 篇相关笔记` : '随意翻翻，或搜索标题、标签与正文';
+    }).filter(item => !words.length || item.score).sort((a, b) => b.score - a.score).slice(0, 18);
+    $('.search-caption').textContent = query ? `找到 ${found.length} 篇` : '全部笔记';
     results.replaceChildren();
-    if (!found.length) {
-      const message = document.createElement('p');
-      message.className = 'search-empty';
-      message.textContent = '没有找到匹配的笔记，试试更短的关键词吧。';
-      results.append(message);
-      return;
-    }
     found.forEach(({ post }) => {
       const link = document.createElement('a');
       link.className = 'search-result';
       link.href = post.url;
-      const source = post.description || post.text;
-      let snippet = source;
-      if (query) {
-        const at = post.text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
-        if (at >= 0) snippet = (at > 25 ? '…' : '') + post.text.slice(Math.max(0, at - 25), at + 110);
-      }
-      link.innerHTML = `<small>${escapeHTML(post.kind)} · ${escapeHTML(post.date)}${post.locked ? ' · 密码保护' : ''}</small><h3>${highlight(post.title, query)}</h3><p>${highlight(snippet.slice(0, 160), query)}</p>`;
+      link.innerHTML = `<small>${escapeHTML(post.kind)} · ${escapeHTML(post.date)}</small><h3>${highlight(post.title, query)}</h3><p>${highlight((post.description || post.text).slice(0, 120), query)}</p>`;
+      link.addEventListener('click', () => searchDialog.close());
       results.append(link);
     });
   };
   const loadSearch = async () => {
     if (searchData) { renderSearch(); return; }
-    results.innerHTML = '<p class="search-empty">正在载入索引……</p>';
     try {
-      request ||= fetch(root + 'search.json').then(response => { if (!response.ok) throw new Error('Unavailable'); return response.json(); });
+      request ||= fetch(root + 'search.json').then(r => r.json());
       searchData = await request;
       renderSearch();
-    } catch {
-      request = null;
-      results.innerHTML = '<p class="search-empty">搜索索引暂时未能加载，请稍后重试。</p>';
-    }
+    } catch {}
   };
   const openSearch = () => {
     if (!searchDialog.open) searchDialog.showModal();
     searchInput.focus();
     loadSearch();
   };
-  $$('.search-trigger').forEach(button => button.addEventListener('click', openSearch));
   $('.search-close')?.addEventListener('click', () => searchDialog.close());
   searchInput?.addEventListener('input', renderSearch);
-  searchInput?.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && $('.search-result', results)) {
-      event.preventDefault();
-      $('.search-result', results).click();
-    }
-  });
-  searchDialog?.addEventListener('click', event => {
-    if (event.target === searchDialog) {
-      const r = searchDialog.getBoundingClientRect();
-      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) searchDialog.close();
-    }
-  });
-  document.addEventListener('keydown', event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLocaleLowerCase() === 'k') {
-      event.preventDefault();
+  searchDialog?.addEventListener('click', e => { if (e.target === searchDialog) searchDialog.close(); });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLocaleLowerCase() === 'k') {
+      e.preventDefault();
       openSearch();
     }
   });
 
-  // ── 11. Image Lightbox ──
   const lightbox = $('.lightbox');
   const showImage = (url, caption) => {
     if (!lightbox) return;
-    const img = $('img', lightbox);
-    img.src = url;
-    img.alt = caption || '';
+    $('img', lightbox).src = url;
     $('p', lightbox).textContent = caption || '';
     lightbox.showModal();
   };
-  $$('[data-image]').forEach(button => button.addEventListener('click', () => showImage(button.dataset.image, button.dataset.caption)));
   $('.lightbox-close')?.addEventListener('click', () => lightbox.close());
-  lightbox?.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+  lightbox?.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
 
-  // ── 12. Contribution Heatmap & Interactive Apple-Eating Snake ──
-  const uploadData = $('#upload-data');
-  if (uploadData) {
-    const records = JSON.parse(uploadData.textContent), yearSelect = $('#upload-year'), grid = $('.contribution-grid'), months = $('.contribution-months'), status = $('#upload-status'), detail = $('#upload-detail');
-    const scoreEl = $('#snake-apples-eaten'), scorePill = $('#snake-score-pill');
-    const localDate = date => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date));
-    const today = localDate(new Date()), currentYear = Number(today.slice(0, 4));
-    const years = [...new Set([currentYear, ...records.map(record => Number(localDate(record.date).slice(0, 4)))])].sort((a, b) => b - a);
-    years.forEach(year => { const option = document.createElement('option'); option.value = year; option.textContent = year; yearSelect.append(option); });
-    const byDay = new Map();
-    records.forEach(record => { const day = localDate(record.date); if (!byDay.has(day)) byDay.set(day, []); byDay.get(day).push(record); });
-    const describe = day => {
-      const count = (byDay.get(day) || []).length;
-      return `${day.replace(/-/g, '.')} · ${count} 次提交（点击可投喂苹果 🍎）`;
-    };
+  // ── 7. Page-Specific Initializer (Runs on Initial Load AND after Every PJAX Navigation) ──
+  let activeCleanups = [];
+  const registerCleanup = fn => activeCleanups.push(fn);
 
-    let placeAppleAtDay = () => {};
-    const onSquareClick = button => {
-      const day = button.dataset.day, entries = byDay.get(day) || [];
-      placeAppleAtDay(day);
-      detail.replaceChildren();
-      $$('.contribution-day[aria-pressed=true]').forEach(el => el.setAttribute('aria-pressed', 'false'));
-      button.setAttribute('aria-pressed', 'true');
-      detail.hidden = !entries.length;
-      entries.forEach(record => {
-        const link = document.createElement('a');
-        link.href = 'https://github.com/Nuoziy/Nuoziy.github.io/commit/' + record.sha;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        const label = document.createElement('span'), sha = document.createElement('code');
-        label.textContent = record.subject.startsWith('Site updated:') ? '更新博客内容' : record.subject === 'First commit' ? '首次发布' : record.subject === 'Create CNAME' ? '绑定域名 luosky1.com' : record.subject;
-        sha.textContent = record.sha.slice(0, 7) + ' ↗';
-        link.append(label, sha);
-        detail.append(link);
-      });
-    };
+  const initPageContent = () => {
+    activeCleanups.forEach(fn => { try { fn(); } catch {} });
+    activeCleanups = [];
 
-    let restartSnake = () => {};
-    const renderYear = () => {
-      const year = Number(yearSelect.value), first = new Date(Date.UTC(year, 0, 1)), lastDate = new Date(Date.UTC(year, 11, 31)), days = Math.round((lastDate - first) / 86400000) + 1, offset = first.getUTCDay(), weeks = Math.ceil((offset + days) / 7);
-      const uploads = records.filter(record => localDate(record.date).startsWith(String(year))).length;
-      $('.upload-total').textContent = `· ${uploads} 次更新`;
-      grid.style.setProperty('--weeks', weeks);
-      months.style.setProperty('--weeks', weeks);
-      grid.replaceChildren();
-      months.replaceChildren();
-      detail.hidden = true;
-      for (let month = 0; month < 12; month++) {
-        const date = new Date(Date.UTC(year, month, 1)), day = Math.round((date - first) / 86400000), label = document.createElement('span');
-        label.textContent = (month + 1) + '月';
-        label.style.gridColumn = String(Math.floor((offset + day) / 7) + 1);
-        months.append(label);
+    $$('.search-trigger').forEach(btn => {
+      btn.onclick = openSearch;
+    });
+    $$('.to-top').forEach(btn => {
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    });
+    $$('[data-image]').forEach(btn => {
+      btn.onclick = () => showImage(btn.dataset.image, btn.dataset.caption);
+    });
+
+    // 7a. Hero Cover & Typewriter
+    const cover = $('#cinematic-cover');
+    if (cover) {
+      const enterBlog = () => {
+        const target = $('#blog');
+        if (target) window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - 80), behavior: 'smooth' });
+      };
+      ['#cover-enter-btn', '#cover-chevron-btn'].forEach(sel => $(sel)?.addEventListener('click', enterBlog));
+      const updateParallax = () => {
+        const progress = Math.min(1, Math.max(0, scrollY / Math.max(1, cover.offsetHeight)));
+        document.documentElement.style.setProperty('--cover-progress', String(progress));
+      };
+      addEventListener('scroll', updateParallax, { passive: true });
+      registerCleanup(() => removeEventListener('scroll', updateParallax));
+      updateParallax();
+    }
+
+    const typewriterEl = $('#hero-typewriter');
+    if (typewriterEl && !reducedMotion.matches) {
+      let quotes = [];
+      try { quotes = JSON.parse(typewriterEl.dataset.quotes || '[]'); } catch {}
+      if (quotes.length > 1) {
+        let qIndex = 0, charIndex = quotes[0].length, deleting = true, twTimer = 0;
+        const tick = () => {
+          const current = quotes[qIndex];
+          charIndex += deleting ? -1 : 1;
+          typewriterEl.textContent = `“${current.slice(0, charIndex)}”`;
+          if (deleting && charIndex <= 0) {
+            deleting = false;
+            qIndex = (qIndex + 1) % quotes.length;
+            twTimer = setTimeout(tick, 320);
+          } else if (!deleting && charIndex >= current.length) {
+            deleting = true;
+            twTimer = setTimeout(tick, 3400);
+          } else {
+            twTimer = setTimeout(tick, deleting ? 34 : 68);
+          }
+        };
+        twTimer = setTimeout(tick, 3200);
+        registerCleanup(() => clearTimeout(twTimer));
       }
-      for (let i = 0; i < weeks * 7; i++) {
-        const number = i - offset, button = document.createElement('button');
-        button.className = 'contribution-day';
-        if (number < 0 || number >= days) {
-          button.classList.add('spacer');
-          button.disabled = true;
-          button.setAttribute('aria-hidden', 'true');
-          grid.append(button);
-          continue;
-        }
-        const day = new Date(Date.UTC(year, 0, number + 1)).toISOString().slice(0, 10), count = (byDay.get(day) || []).length;
-        button.dataset.day = day;
-        button.dataset.level = String(Math.min(4, count));
-        button.title = describe(day);
-        button.setAttribute('aria-label', describe(day));
-        button.setAttribute('aria-pressed', 'false');
-        button.tabIndex = -1;
-        if (day > today) button.classList.add('future');
-        button.addEventListener('click', () => onSquareClick(button));
-        button.addEventListener('pointerenter', () => {
-          if (!apples.size) status.textContent = describe(day);
+    }
+
+    // 7b. 120FPS Hardware-Accelerated SVG Knowledge Star Map
+    const starSvg = $('#starmap-svg'), starTooltip = $('#starmap-tooltip');
+    if (starSvg) {
+      const NS = 'http://www.w3.org/2000/svg';
+      const nodes = [
+        { id: 'core', label: '知识星系', col: '#f59e0b', r: 17, x: 300, y: 130, url: root + 'library/' },
+        { id: 'segtree', label: '线段树', col: '#2979b8', r: 14, x: 145, y: 65, url: root + '2026/09/05/%E7%BA%BF%E6%AE%B5%E6%A0%91%E5%85%A5%E9%97%A8%E5%88%B0%E4%BC%9A%E7%94%A8/' },
+        { id: 'dynseg', label: '主席树/动态开点', col: '#2979b8', r: 12, x: 70, y: 135, url: root + '2024/07/24/%E5%8A%A8%E6%80%81%E5%BC%80%E7%82%B9%E7%BA%BF%E6%AE%B5%E6%A0%91%E7%AD%89/' },
+        { id: 'scanline', label: '扫描线', col: '#2979b8', r: 12, x: 135, y: 205, url: root + '2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/' },
+        { id: 'cdq', label: 'CDQ分治', col: '#2979b8', r: 13, x: 245, y: 45, url: root + '2024/07/29/CDQ%E5%88%86%E6%B2%BB/' },
+        { id: 'graph', label: '同余最短路', col: '#2979b8', r: 13, x: 265, y: 215, url: root + '2024/07/29/%E5%90%8C%E4%BD%99%E6%9C%80%E7%9F%AD%E8%B7%AF/' },
+        { id: 'math', label: '数论/CRT', col: '#2979b8', r: 12, x: 390, y: 50, url: root + '2024/07/24/shulun/' },
+        { id: 'dp', label: 'LCIS/DP', col: '#2979b8', r: 12, x: 395, y: 210, url: root + '2024/07/25/%E6%9C%80%E9%95%BF%E4%B8%8A%E5%8D%87%E5%AD%90%E5%BA%8F%E5%88%97/' },
+        { id: 'unet', label: 'U-Net 分割', col: '#7a5ec7', r: 15, x: 505, y: 85, url: root + '2026/11/02/unet-learning-notes/' },
+        { id: 'night', label: '失眠的信', col: '#d64b78', r: 13, x: 510, y: 185, url: root + '2024/07/25/%E6%9D%82%E5%BF%B5/' }
+      ];
+      const edges = [
+        ['core', 'segtree'], ['core', 'cdq'], ['core', 'graph'], ['core', 'math'], ['core', 'dp'], ['core', 'unet'], ['core', 'night'],
+        ['segtree', 'dynseg'], ['segtree', 'scanline'], ['dynseg', 'scanline'], ['cdq', 'segtree'], ['graph', 'dp'], ['math', 'dp']
+      ];
+      starSvg.replaceChildren();
+      const edgeGroup = document.createElementNS(NS, 'g');
+      const nodeGroup = document.createElementNS(NS, 'g');
+      starSvg.append(edgeGroup, nodeGroup);
+
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+      const edgeEls = edges.map(([aId, bId]) => {
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('class', 'star-edge');
+        edgeGroup.append(line);
+        return { line, a: nodeMap.get(aId), b: nodeMap.get(bId) };
+      });
+
+      const syncPositions = () => {
+        edgeEls.forEach(({ line, a, b }) => {
+          line.setAttribute('x1', a.x);
+          line.setAttribute('y1', a.y);
+          line.setAttribute('x2', b.x);
+          line.setAttribute('y2', b.y);
         });
-        grid.append(button);
-      }
-      const squares = $$('.contribution-day:not(.spacer)', grid), latest = squares.filter(button => Number(button.dataset.level) > 0).at(-1) || squares.at(-1);
-      if (latest) latest.tabIndex = 0;
-      restartSnake();
-      requestAnimationFrame(() => {
-        const scroller = $('.contribution-scroll');
-        scroller.scrollLeft = Math.max(0, (latest?.offsetLeft || 0) - scroller.clientWidth * 0.65);
+        nodes.forEach(n => {
+          n.g.setAttribute('transform', `translate(${n.x}, ${n.y})`);
+        });
+      };
+
+      let dragging = null, moved = false;
+      nodes.forEach(n => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'star-node');
+        const halo = document.createElementNS(NS, 'circle');
+        halo.setAttribute('class', 'halo');
+        halo.setAttribute('r', n.r + 7);
+        halo.setAttribute('fill', n.col);
+        halo.setAttribute('opacity', '0.16');
+
+        const core = document.createElementNS(NS, 'circle');
+        core.setAttribute('r', n.r);
+        core.setAttribute('fill', n.col);
+        core.setAttribute('stroke', '#ffffff');
+        core.setAttribute('stroke-width', '2');
+
+        const text = document.createElementNS(NS, 'text');
+        text.setAttribute('y', n.r + 15);
+        text.textContent = n.label;
+
+        g.append(halo, core, text);
+        nodeGroup.append(g);
+        n.g = g;
+
+        g.addEventListener('pointerenter', () => {
+          edgeEls.forEach(e => e.line.classList.toggle('active', e.a === n || e.b === n));
+        });
+        g.addEventListener('pointerleave', () => {
+          edgeEls.forEach(e => e.line.classList.remove('active'));
+        });
+        g.addEventListener('pointerdown', e => {
+          e.stopPropagation();
+          dragging = n;
+          moved = false;
+        });
       });
-    };
 
-    const snakeLayer = document.createElement('div');
-    snakeLayer.className = 'contribution-snake';
-    snakeLayer.setAttribute('aria-hidden', 'true');
-    const legend = $('.contribution-legend'), toggle = document.createElement('button');
-    toggle.className = 'snake-toggle';
-    toggle.setAttribute('aria-label', '暂停小蛇');
-    toggle.setAttribute('aria-pressed', 'false');
-    toggle.innerHTML = '<svg width="18" height="12" viewBox="0 0 28 18" fill="currentColor" aria-hidden="true"><rect x="2" y="10" width="5" height="5" rx="1" opacity=".45"/><rect x="8" y="10" width="5" height="5" rx="1" opacity=".65"/><rect x="14" y="10" width="5" height="5" rx="1" opacity=".85"/><rect x="18" y="2" width="9" height="9" rx="1.5"/></svg><span>暂停小蛇</span>';
-    legend.prepend(toggle);
+      syncPositions();
 
-    let cells = [], coordMap = new Map(), dayMap = new Map(), snake = [], apples = new Set(), maxLen = 8, applesEaten = storage.get('lumina-apples-eaten', 0);
-    let direction = [1, 0], timer = 0, manualPause = false, inView = true, step = 0;
-    if (scoreEl) scoreEl.textContent = String(applesEaten);
+      const onSvgMove = e => {
+        if (!dragging) return;
+        moved = true;
+        const pt = starSvg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        const svgP = pt.matrixTransform(starSvg.getScreenCTM().inverse());
+        dragging.x = Math.max(25, Math.min(575, svgP.x));
+        dragging.y = Math.max(25, Math.min(230, svgP.y));
+        syncPositions();
+      };
+      const onSvgUp = () => {
+        if (dragging && !moved && dragging.url) navigateTo(dragging.url);
+        dragging = null;
+      };
+      starSvg.addEventListener('pointermove', onSvgMove);
+      addEventListener('pointerup', onSvgUp);
+      registerCleanup(() => removeEventListener('pointerup', onSvgUp));
+    }
 
-    const indexAt = (column, row) => {
-      const idx = coordMap.get(`${column},${row}`);
-      return idx !== undefined ? idx : -1;
-    };
+    // 7c. Interactive Segment Tree Mini-Sandbox
+    const segSvg = $('#segtree-svg'), segStatus = $('#segtree-status');
+    if (segSvg) {
+      const NS = 'http://www.w3.org/2000/svg';
+      let treeVals = [0, 10, 4, 6, 1, 3, 2, 4];
+      let lazyTags = [0, 0, 0, 0, 0, 0, 0, 0];
+      const layout = [
+        null,
+        { id: 1, l: 1, r: 4, x: 190, y: 26, p: null },
+        { id: 2, l: 1, r: 2, x: 105, y: 74, p: 1 },
+        { id: 3, l: 3, r: 4, x: 275, y: 74, p: 1 },
+        { id: 4, l: 1, r: 1, x: 60,  y: 122, p: 2 },
+        { id: 5, l: 2, r: 2, x: 150, y: 122, p: 2 },
+        { id: 6, l: 3, r: 3, x: 230, y: 122, p: 3 },
+        { id: 7, l: 4, r: 4, x: 320, y: 122, p: 3 }
+      ];
 
-    const paintSnake = (justAteIndex = -1) => {
-      const positions = new Map(snake.map((index, i) => [index, i]));
-      cells.forEach((cell, index) => {
-        const position = positions.get(index), active = position !== undefined, isApple = apples.has(index);
-        cell.block.classList.toggle('active', active);
-        cell.block.classList.toggle('head', position === 0);
-        cell.block.classList.toggle('apple', isApple && !active);
-        cell.button?.classList.toggle('has-apple', isApple);
-        if (index === justAteIndex) {
-          cell.block.classList.remove('eat-burst');
-          void cell.block.offsetWidth;
-          cell.block.classList.add('eat-burst');
+      const renderSegTree = (visited = [], hit = []) => {
+        segSvg.replaceChildren();
+        for (let i = 2; i <= 7; i++) {
+          const node = layout[i], parent = layout[node.p];
+          const line = document.createElementNS(NS, 'line');
+          line.setAttribute('class', 'seg-edge');
+          line.setAttribute('x1', parent.x);
+          line.setAttribute('y1', parent.y);
+          line.setAttribute('x2', node.x);
+          line.setAttribute('y2', node.y);
+          segSvg.append(line);
         }
-        if (isApple && !active) {
-          cell.block.style.opacity = '1';
-          cell.block.style.setProperty('--block-scale', '1.35');
-          return;
+        for (let i = 1; i <= 7; i++) {
+          const n = layout[i];
+          const g = document.createElementNS(NS, 'g');
+          g.setAttribute('class', `seg-node ${visited.includes(i) ? 'visited' : ''} ${hit.includes(i) ? 'hit' : ''}`);
+          const rect = document.createElementNS(NS, 'rect');
+          rect.setAttribute('x', n.x - 34);
+          rect.setAttribute('y', n.y - 14);
+          rect.setAttribute('width', '68');
+          rect.setAttribute('height', '28');
+          rect.setAttribute('rx', '7');
+          const txt = document.createElementNS(NS, 'text');
+          txt.setAttribute('x', n.x);
+          txt.setAttribute('y', n.y + 4);
+          txt.textContent = `[${n.l},${n.r}] Σ=${treeVals[i]}${lazyTags[i] ? '+' + lazyTags[i] : ''}`;
+          g.append(rect, txt);
+          g.addEventListener('click', () => {
+            treeVals[i] += 1;
+            renderSegTree([i], [i]);
+            if (segStatus) segStatus.textContent = `节点 [${n.l},${n.r}] 单点增强 → Σ=${treeVals[i]}`;
+          });
+          segSvg.append(g);
         }
-        if (!active) {
-          cell.block.style.setProperty('--block-scale', '.45');
-          cell.block.style.opacity = '0';
-          return;
+      };
+
+      renderSegTree([1, 2, 3, 5], [3, 5]);
+      $$('[data-seg-op]').forEach(btn => btn.addEventListener('click', () => {
+        $$('[data-seg-op]').forEach(b => b.classList.toggle('active', b === btn));
+        const op = btn.dataset.segOp;
+        if (op === 'query') {
+          renderSegTree([1, 2, 3, 5], [3, 5]);
+          if (segStatus) segStatus.textContent = `Query [2,4] = 节点[2,2] + 节点[3,4] = ${treeVals[5] + treeVals[3]}`;
+        } else if (op === 'update') {
+          treeVals[2] += 4;
+          lazyTags[2] += 2;
+          treeVals[6] += 2;
+          treeVals[3] = treeVals[6] + treeVals[7];
+          treeVals[1] = treeVals[2] + treeVals[3];
+          renderSegTree([1, 2, 3, 6], [2, 6]);
+          if (segStatus) segStatus.textContent = `Update [1,3] +2：节点[1,2] 打上懒标记 +2`;
+        } else {
+          treeVals = [0, 10, 4, 6, 1, 3, 2, 4];
+          lazyTags = [0, 0, 0, 0, 0, 0, 0, 0];
+          renderSegTree([], []);
+          if (segStatus) segStatus.textContent = `已重置线段树 [1, 3, 2, 4]`;
         }
-        const strength = 1 - position / Math.max(1, snake.length);
-        const hueMix = Math.max(0, Math.min(1, (1 - strength) * 0.85));
-        const blue = [41, 121, 184], lavender = [142, 108, 224];
-        const color = blue.map((v, i) => Math.round(v + (lavender[i] - v) * hueMix));
-        cell.block.style.backgroundColor = `rgb(${color.join(',')})`;
-        cell.block.style.opacity = String(0.45 + strength * 0.55);
-        cell.block.style.setProperty('--block-scale', position === 0 ? '1.38' : String(0.86 + strength * 0.26));
-        cell.block.style.zIndex = position === 0 ? '3' : '2';
-      });
-    };
+      }));
+    }
 
-    const findNextStepToApple = () => {
-      if (!apples.size || !snake.length) return null;
-      const headIdx = snake[0];
-      const blocked = new Set(snake.slice(0, -1));
-      const queue = [[headIdx, null]];
-      const visited = new Set([headIdx]);
-      const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    // 7d. Article List Filtering & Grid Switcher
+    const list = $('.post-list');
+    if (list) {
+      let filter = 'all', tag = '';
+      const rows = $$('.post-row', list);
+      const saved = () => storage.get('lumina-saved', []);
+      const updateList = () => {
+        const bookmarks = saved();
+        const matches = rows.filter(row => {
+          const kindMatch = filter === 'all' || (filter === 'saved' ? bookmarks.includes($('h3 a', row)?.pathname) : row.dataset.kind === filter);
+          const tagMatch = !tag || row.dataset.tags.split(' ').includes(tag);
+          return kindMatch && tagMatch;
+        });
+        rows.forEach(r => { r.hidden = true; });
+        matches.forEach(r => { r.hidden = false; });
+        $$('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === filter && !tag));
+        $$('[data-tag]').forEach(b => b.classList.toggle('active', b.dataset.tag === tag));
+        const empty = $('.filter-empty');
+        if (empty) empty.hidden = matches.length !== 0;
+        const title = $('#collection-title');
+        if (title) title.innerHTML = `${tag ? '# ' + tag : filter === 'all' ? '全部' : filter} <small>${matches.length} 篇</small>`;
+        $$('.saved-count').forEach(el => { el.textContent = bookmarks.length; });
+      };
+      $$('[data-filter]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.filter; tag = ''; updateList(); }));
+      $$('[data-tag]').forEach(b => b.addEventListener('click', () => { tag = tag === b.dataset.tag ? '' : b.dataset.tag; filter = 'all'; updateList(); }));
+      $('.reset-filter')?.addEventListener('click', () => { filter = 'all'; tag = ''; updateList(); });
+      updateList();
 
-      while (queue.length) {
-        const [currIdx, firstMove] = queue.shift();
-        if (apples.has(currIdx) && firstMove) return firstMove;
-        const curr = cells[currIdx];
-        if (!curr) continue;
-        for (const d of dirs) {
-          const nextIdx = indexAt(curr.col + d[0], curr.row + d[1]);
-          if (nextIdx >= 0 && !visited.has(nextIdx) && !blocked.has(nextIdx)) {
-            visited.add(nextIdx);
-            queue.push([nextIdx, firstMove || { d, i: nextIdx }]);
+      const setView = view => {
+        list.classList.toggle('grid-view', view === 'grid');
+        $$('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+      };
+      $$('[data-view]').forEach(b => b.addEventListener('click', () => { setView(b.dataset.view); storage.set('lumina-view', b.dataset.view); }));
+      if ($('[data-view]')) setView(storage.get('lumina-view', 'list'));
+    }
+
+    // 7e. Contribution Heatmap & Apple-Eating Snake
+    const uploadData = $('#upload-data');
+    if (uploadData) {
+      const records = JSON.parse(uploadData.textContent), yearSelect = $('#upload-year'), grid = $('.contribution-grid'), months = $('.contribution-months'), status = $('#upload-status'), detail = $('#upload-detail');
+      const scoreEl = $('#snake-apples-eaten'), scorePill = $('#snake-score-pill');
+      const localDate = date => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(date));
+      const today = localDate(new Date()), currentYear = Number(today.slice(0, 4));
+      const years = [...new Set([currentYear, ...records.map(r => Number(localDate(r.date).slice(0, 4)))])].sort((a, b) => b - a);
+      yearSelect.replaceChildren();
+      years.forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; yearSelect.append(o); });
+      const byDay = new Map();
+      records.forEach(r => { const d = localDate(r.date); if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(r); });
+
+      let placeAppleAtDay = () => {};
+      let restartSnake = () => {};
+      const renderYear = () => {
+        const year = Number(yearSelect.value), first = new Date(Date.UTC(year, 0, 1)), lastDate = new Date(Date.UTC(year, 11, 31)), days = Math.round((lastDate - first) / 86400000) + 1, offset = first.getUTCDay(), weeks = Math.ceil((offset + days) / 7);
+        const uploads = records.filter(r => localDate(r.date).startsWith(String(year))).length;
+        $('.upload-total').textContent = `· ${uploads} 次提交`;
+        grid.style.setProperty('--weeks', weeks);
+        months.style.setProperty('--weeks', weeks);
+        grid.replaceChildren();
+        months.replaceChildren();
+        for (let m = 0; m < 12; m++) {
+          const date = new Date(Date.UTC(year, m, 1)), day = Math.round((date - first) / 86400000), label = document.createElement('span');
+          label.textContent = (m + 1) + '月';
+          label.style.gridColumn = String(Math.floor((offset + day) / 7) + 1);
+          months.append(label);
+        }
+        for (let i = 0; i < weeks * 7; i++) {
+          const number = i - offset, button = document.createElement('button');
+          button.className = 'contribution-day';
+          if (number < 0 || number >= days) {
+            button.classList.add('spacer');
+            button.disabled = true;
+            grid.append(button);
+            continue;
+          }
+          const day = new Date(Date.UTC(year, 0, number + 1)).toISOString().slice(0, 10), count = (byDay.get(day) || []).length;
+          button.dataset.day = day;
+          button.dataset.level = String(Math.min(4, count));
+          if (day > today) button.classList.add('future');
+          button.addEventListener('click', () => placeAppleAtDay(day));
+          grid.append(button);
+        }
+        restartSnake();
+      };
+
+      const snakeLayer = document.createElement('div');
+      snakeLayer.className = 'contribution-snake';
+      let cells = [], coordMap = new Map(), dayMap = new Map(), snake = [], apples = new Set(), maxLen = 8, applesEaten = storage.get('lumina-apples-eaten', 0);
+      let direction = [1, 0], timer = 0, manualPause = false;
+      if (scoreEl) scoreEl.textContent = String(applesEaten);
+
+      const indexAt = (col, row) => coordMap.get(`${col},${row}`) ?? -1;
+
+      const paintSnake = () => {
+        const positions = new Map(snake.map((index, i) => [index, i]));
+        cells.forEach((cell, index) => {
+          const position = positions.get(index), active = position !== undefined, isApple = apples.has(index);
+          cell.block.classList.toggle('active', active);
+          cell.block.classList.toggle('head', position === 0);
+          cell.block.classList.toggle('apple', isApple && !active);
+          cell.button?.classList.toggle('has-apple', isApple);
+          if (isApple && !active) {
+            cell.block.style.opacity = '1';
+            cell.block.style.setProperty('--block-scale', '1.3');
+            return;
+          }
+          if (!active) {
+            cell.block.style.opacity = '0';
+            return;
+          }
+          const strength = 1 - position / Math.max(1, snake.length);
+          cell.block.style.backgroundColor = position === 0 ? 'var(--accent)' : 'var(--accent-bright)';
+          cell.block.style.opacity = String(0.42 + strength * 0.58);
+          cell.block.style.setProperty('--block-scale', position === 0 ? '1.35' : String(0.84 + strength * 0.25));
+        });
+      };
+
+      const findNextStep = () => {
+        if (!apples.size || !snake.length) return null;
+        const headIdx = snake[0], blocked = new Set(snake.slice(0, -1));
+        const queue = [[headIdx, null]], visited = new Set([headIdx]);
+        const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+        while (queue.length) {
+          const [currIdx, firstMove] = queue.shift();
+          if (apples.has(currIdx) && firstMove) return firstMove;
+          const curr = cells[currIdx];
+          if (!curr) continue;
+          for (const d of dirs) {
+            const nextIdx = indexAt(curr.col + d[0], curr.row + d[1]);
+            if (nextIdx >= 0 && !visited.has(nextIdx) && !blocked.has(nextIdx)) {
+              visited.add(nextIdx);
+              queue.push([nextIdx, firstMove || { d, i: nextIdx }]);
+            }
           }
         }
-      }
-      const head = cells[headIdx];
-      const targetIdx = [...apples][0], target = cells[targetIdx];
-      if (!head || !target) return null;
-      const candidates = dirs
-        .map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) }))
-        .filter(c => c.i >= 0 && !blocked.has(c.i))
-        .sort((a, b) => {
-          const ca = cells[a.i], cb = cells[b.i];
-          const da = Math.abs(ca.col - target.col) + Math.abs(ca.row - target.row);
-          const db = Math.abs(cb.col - target.col) + Math.abs(cb.row - target.row);
-          return da - db;
+        return null;
+      };
+
+      const advanceSnake = () => {
+        const head = cells[snake[0]];
+        if (!head) return;
+        const dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+        let next = findNextStep();
+        if (!next) {
+          const avail = dirs.map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) })).filter(c => c.i >= 0 && !snake.slice(0, -1).includes(c.i));
+          const straight = avail.find(c => c.d[0] === direction[0] && c.d[1] === direction[1]);
+          next = straight && Math.random() > 0.28 ? straight : avail[Math.floor(Math.random() * avail.length)];
+        }
+        if (!next) { snake.reverse(); direction = [-direction[0], -direction[1]]; paintSnake(); return; }
+        snake.unshift(next.i);
+        direction = next.d;
+        if (apples.has(next.i)) {
+          apples.delete(next.i);
+          maxLen = Math.min(28, maxLen + 1);
+          applesEaten++;
+          storage.set('lumina-apples-eaten', applesEaten);
+          if (scoreEl) scoreEl.textContent = String(applesEaten);
+          if (scorePill) { scorePill.classList.remove('bump'); void scorePill.offsetWidth; scorePill.classList.add('bump'); }
+          if (status) status.textContent = `😋 咔嚓！已投喂 ${applesEaten} 颗苹果（体长 ${snake.length}）`;
+          syncSnake();
+        }
+        while (snake.length > maxLen) snake.pop();
+        paintSnake();
+      };
+
+      const syncSnake = () => {
+        clearInterval(timer);
+        if (!document.hidden && !reducedMotion.matches && !manualPause) {
+          timer = setInterval(advanceSnake, apples.size > 0 ? 165 : 400);
+        }
+      };
+      registerCleanup(() => clearInterval(timer));
+
+      const measureSnake = () => {
+        snakeLayer.replaceChildren();
+        coordMap.clear();
+        dayMap.clear();
+        apples.clear();
+        const children = [...grid.children];
+        cells = $$('.contribution-day[data-day]', grid).map((button, idx) => {
+          const i = children.indexOf(button), col = Math.floor(i / 7), row = i % 7;
+          const block = document.createElement('span');
+          block.className = 'snake-block';
+          block.style.left = (button.offsetLeft + button.offsetWidth / 2) + 'px';
+          block.style.top = (button.offsetTop + button.offsetHeight / 2) + 'px';
+          block.style.width = button.offsetWidth + 'px';
+          block.style.height = button.offsetHeight + 'px';
+          snakeLayer.append(block);
+          coordMap.set(`${col},${row}`, idx);
+          dayMap.set(button.dataset.day, idx);
+          return { col, row, block, button, day: button.dataset.day };
         });
-      return candidates[0] || null;
-    };
-
-    const advanceSnake = () => {
-      const head = cells[snake[0]];
-      if (!head) return;
-      const directions = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-      let next = findNextStepToApple();
-      if (!next) {
-        const available = directions
-          .map(d => ({ d, i: indexAt(head.col + d[0], head.row + d[1]) }))
-          .filter(choice => choice.i >= 0 && !snake.slice(0, -1).includes(choice.i));
-        const straight = available.find(choice => choice.d[0] === direction[0] && choice.d[1] === direction[1]);
-        next = straight && Math.random() > 0.28 ? straight : available[Math.floor(Math.random() * available.length)];
-      }
-      if (!next) {
-        snake.reverse();
-        direction = [-direction[0], -direction[1]];
+        const startCol = Math.min(38, Math.floor(Number(grid.style.getPropertyValue('--weeks')) * 0.7));
+        snake = Array.from({ length: maxLen }, (_, i) => indexAt(startCol - i, 3)).filter(i => i >= 0);
+        [Math.min(44, startCol + 5), Math.max(8, startCol - 12)].forEach((c, idx) => {
+          const sIdx = indexAt(c, idx === 0 ? 1 : 5);
+          if (sIdx >= 0 && !snake.includes(sIdx)) apples.add(sIdx);
+        });
         paintSnake();
-        return;
-      }
-      snake.unshift(next.i);
-      direction = next.d;
-      step++;
-      let ateIdx = -1;
-      if (apples.has(next.i)) {
-        apples.delete(next.i);
-        ateIdx = next.i;
-        maxLen = Math.min(28, maxLen + 1);
-        applesEaten++;
-        storage.set('lumina-apples-eaten', applesEaten);
-        if (scoreEl) scoreEl.textContent = String(applesEaten);
-        if (scorePill) {
-          scorePill.classList.remove('bump');
-          void scorePill.offsetWidth;
-          scorePill.classList.add('bump');
+      };
+
+      placeAppleAtDay = day => {
+        const idx = dayMap.get(day);
+        if (idx === undefined) return;
+        if (apples.has(idx)) apples.delete(idx);
+        else {
+          apples.add(idx);
+          if (status) status.textContent = `🍎 已在 ${day} 放上苹果，小蛇冲刺中！`;
         }
-        status.textContent = apples.size
-          ? `😋 咔嚓！小蛇吃到了一颗苹果，还有 ${apples.size} 颗在路上～`
-          : `🎉 咔嚓！小蛇吃掉了苹果（累计投喂 ${applesEaten} 颗，当前体长 ${snake.length} 格）`;
-        syncSnake();
-      }
-      while (snake.length > maxLen) snake.pop();
-      paintSnake(ateIdx);
-    };
-
-    const syncSnake = () => {
-      clearInterval(timer);
-      const speed = apples.size > 0 ? 170 : 410;
-      if (!document.hidden && !reducedMotion.matches && !manualPause && inView) {
-        timer = setInterval(advanceSnake, speed);
-      }
-    };
-
-    const measureSnake = () => {
-      snakeLayer.replaceChildren();
-      coordMap.clear();
-      dayMap.clear();
-      apples.clear();
-      const children = [...grid.children];
-      cells = $$('.contribution-day[data-day]', grid).map((button, idx) => {
-        const i = children.indexOf(button), col = Math.floor(i / 7), row = i % 7;
-        const block = document.createElement('span');
-        block.className = 'snake-block';
-        block.style.left = (button.offsetLeft + button.offsetWidth / 2) + 'px';
-        block.style.top = (button.offsetTop + button.offsetHeight / 2) + 'px';
-        block.style.width = button.offsetWidth + 'px';
-        block.style.height = button.offsetHeight + 'px';
-        snakeLayer.append(block);
-        coordMap.set(`${col},${row}`, idx);
-        dayMap.set(button.dataset.day, idx);
-        return { col, row, block, button, day: button.dataset.day };
-      });
-      const startColumn = Math.min(38, Math.floor(Number(grid.style.getPropertyValue('--weeks')) * 0.7));
-      snake = Array.from({ length: maxLen }, (_, i) => indexAt(startColumn - i, 3)).filter(i => i >= 0);
-      direction = [1, 0];
-      step = 0;
-      const seedCols = [Math.min(44, startColumn + 5), Math.max(8, startColumn - 12)];
-      seedCols.forEach((c, idx) => {
-        const seedIdx = indexAt(c, idx === 0 ? 1 : 5);
-        if (seedIdx >= 0 && !snake.includes(seedIdx)) apples.add(seedIdx);
-      });
-      paintSnake();
-    };
-
-    placeAppleAtDay = day => {
-      const idx = dayMap.get(day);
-      if (idx === undefined) return;
-      if (snake[0] === idx) {
-        toast('刚好投喂到小蛇嘴里啦 🍎');
-        return;
-      }
-      if (apples.has(idx)) {
-        apples.delete(idx);
-        status.textContent = `已收起 ${day.replace(/-/g, '.')} 上的苹果`;
-      } else {
-        apples.add(idx);
-        const count = (byDay.get(day) || []).length;
-        status.textContent = `🍎 已在 ${day.replace(/-/g, '.')}（${count} 次提交）放上苹果，小蛇加速冲刺中！`;
-        if (manualPause) {
-          manualPause = false;
-          toggle.setAttribute('aria-pressed', 'false');
-          $('span', toggle).textContent = '暂停小蛇';
-        }
-      }
-      paintSnake();
-      syncSnake();
-    };
-
-    triggerRandomApple = () => {
-      if (!cells.length) return;
-      const candidate = cells[Math.floor(Math.random() * cells.length)];
-      if (candidate) {
-        apples.add(dayMap.get(candidate.day));
         paintSnake();
         syncSnake();
-        toast(`🍎 看板娘帮你在 ${candidate.day} 投喂了一颗苹果！`);
-      }
-    };
+      };
 
-    restartSnake = () => {
-      if (!snakeLayer.isConnected) grid.append(snakeLayer);
-      measureSnake();
-      syncSnake();
-    };
+      triggerRandomApple = () => {
+        if (!cells.length) return;
+        const c = cells[Math.floor(Math.random() * cells.length)];
+        if (c) placeAppleAtDay(c.day);
+      };
 
-    yearSelect.addEventListener('change', renderYear);
-    renderYear();
+      restartSnake = () => {
+        if (!snakeLayer.isConnected) grid.append(snakeLayer);
+        measureSnake();
+        syncSnake();
+      };
+      yearSelect.addEventListener('change', renderYear);
+      renderYear();
+    }
 
-    toggle.addEventListener('click', () => {
-      manualPause = !manualPause;
-      toggle.setAttribute('aria-pressed', String(manualPause));
-      $('span', toggle).textContent = manualPause ? '继续小蛇' : '暂停小蛇';
-      syncSnake();
-    });
-    addEventListener('resize', restartSnake);
-    document.addEventListener('visibilitychange', syncSnake);
-  }
+    // 7f. Article Codeblocks (Mac Header + Line Focus Spotlight) & Copyable KaTeX
+    const article = $('.article-body');
+    if (article) {
+      $$('figure.highlight', article).forEach(figure => {
+        if ($('.code-header', figure)) return;
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        const left = document.createElement('div');
+        left.className = 'code-mac-left';
+        left.innerHTML = `<span class="mac-dots"><i></i><i></i><i></i></span><span>${[...figure.classList].find(c => c !== 'highlight')?.toUpperCase() || 'CODE'}</span>`;
 
-  // ── 13. Article Reading Enhancements: Mac Geek Codeblocks & Copyable KaTeX ──
-  const article = $('.article-body');
-  if (!article) return;
-
-  const setupCodeAndMath = () => {
-    $$('figure.highlight', article).forEach(figure => {
-      if ($('.code-header', figure)) return;
-      const header = document.createElement('div');
-      header.className = 'code-header';
-
-      const left = document.createElement('div');
-      left.className = 'code-mac-left';
-      const dots = document.createElement('span');
-      dots.className = 'mac-dots';
-      dots.innerHTML = '<i></i><i></i><i></i>';
-      const language = document.createElement('span');
-      language.textContent = [...figure.classList].find(c => c !== 'highlight')?.toUpperCase() || 'CODE';
-      left.append(dots, language);
-
-      const actions = document.createElement('div');
-      actions.className = 'code-actions';
-      const foldBtn = document.createElement('button');
-      foldBtn.className = 'code-fold';
-      foldBtn.textContent = '折叠';
-      foldBtn.addEventListener('click', () => {
-        const folded = figure.classList.toggle('is-folded');
-        foldBtn.textContent = folded ? '展开' : '折叠';
-      });
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'code-copy';
-      copyBtn.textContent = '复制代码';
-      copyBtn.addEventListener('click', async () => {
-        try {
+        const actions = document.createElement('div');
+        actions.className = 'code-actions';
+        const foldBtn = document.createElement('button');
+        foldBtn.className = 'code-fold';
+        foldBtn.textContent = '折叠';
+        foldBtn.onclick = () => {
+          const folded = figure.classList.toggle('is-folded');
+          foldBtn.textContent = folded ? '展开' : '折叠';
+        };
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'code-copy';
+        copyBtn.textContent = '复制';
+        copyBtn.onclick = async () => {
           await copy($('.code pre', figure)?.textContent || $('pre', figure)?.textContent || '');
           copyBtn.textContent = '已复制 ✓';
-          toast('📋 代码已复制到剪贴板');
-          setTimeout(() => copyBtn.textContent = '复制代码', 2000);
-        } catch {
-          toast('请手动选中代码复制');
+          toast('📋 代码已复制');
+          setTimeout(() => copyBtn.textContent = '复制', 2000);
+        };
+        actions.append(foldBtn, copyBtn);
+        header.append(left, actions);
+        figure.prepend(header);
+
+        // Wrap code lines for hover spotlight focus
+        const pre = $('.code pre', figure) || $('pre', figure);
+        if (pre && !pre.dataset.spotlightReady) {
+          pre.dataset.spotlightReady = 'true';
+          pre.innerHTML = pre.innerHTML.split('\n').map(line => `<span class="code-line">${line || ' '}</span>`).join('');
+          figure.addEventListener('pointerenter', () => figure.classList.add('has-line-hover'));
+          figure.addEventListener('pointerleave', () => figure.classList.remove('has-line-hover'));
         }
       });
 
-      actions.append(foldBtn, copyBtn);
-      header.append(left, actions);
-      figure.prepend(header);
-    });
-
-    $$('.katex-copyable', article).forEach(el => {
-      if (el.dataset.copyReady) return;
-      el.dataset.copyReady = 'true';
-      el.addEventListener('click', async () => {
-        const tex = el.dataset.tex;
-        if (!tex) return;
-        try {
+      $$('.katex-copyable', article).forEach(el => {
+        el.onclick = async () => {
+          const tex = el.dataset.tex;
+          if (!tex) return;
           await copy(tex);
-          toast(`∑ 已复制 LaTeX 公式：${tex.slice(0, 32)}${tex.length > 32 ? '…' : ''}`);
-        } catch {
-          toast('复制 LaTeX 失败');
-        }
+          toast(`∑ 已复制 LaTeX：${tex.slice(0, 28)}`);
+        };
       });
-    });
 
-    $$('img', article).forEach(img => {
-      if (img.dataset.zoomReady) return;
-      img.dataset.zoomReady = 'true';
-      img.addEventListener('click', () => showImage(img.src, img.alt));
-    });
-  };
-  setupCodeAndMath();
-
-  let headings = [], tocLinks = [];
-  const setupToc = () => {
-    headings = $$('h1[id],h2[id],h3[id]', article);
-    tocLinks = $$('#article-toc a, .mobile-toc a');
-  };
-  setupToc();
-
-  window.addEventListener('hexo-blog-decrypt', () => {
-    setupCodeAndMath();
-    const nav = $('#article-toc');
-    if (nav) {
-      nav.replaceChildren();
-      const ol = document.createElement('ol');
-      ol.className = 'toc';
-      $$('h1,h2,h3', article).forEach((heading, i) => {
-        if (!heading.id) heading.id = 'section-' + i;
-        const li = document.createElement('li'), a = document.createElement('a');
-        a.href = '#' + encodeURIComponent(heading.id);
-        a.textContent = heading.textContent;
-        li.append(a);
-        ol.append(li);
+      $$('img', article).forEach(img => {
+        img.onclick = () => showImage(img.src, img.alt);
       });
-      nav.append(ol);
-      const mobile = $('.mobile-toc nav');
-      if (mobile) mobile.replaceChildren(ol.cloneNode(true));
-      setupToc();
+
+      const headings = $$('h1[id],h2[id],h3[id]', article);
+      const tocLinks = $$('#article-toc a, .mobile-toc a');
+      const updateReading = () => {
+        const rect = article.getBoundingClientRect();
+        const height = Math.max(1, article.scrollHeight - innerHeight * 0.65);
+        const progress = Math.max(0, Math.min(100, (-rect.top + innerHeight * 0.2) / height * 100));
+        $('.reading-progress').style.width = progress + '%';
+        if ($('#reading-percent')) $('#reading-percent').textContent = Math.round(progress);
+        let active = headings[0];
+        headings.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.3) active = h; });
+        tocLinks.forEach(link => {
+          let id = '';
+          try { id = decodeURIComponent(link.hash.slice(1)); } catch {}
+          link.classList.toggle('active', id === active?.id);
+        });
+      };
+      addEventListener('scroll', updateReading, { passive: true });
+      registerCleanup(() => removeEventListener('scroll', updateReading));
+      updateReading();
+
+      const sizeButton = $('.type-size');
+      let fontSize = storage.get('lumina-font-size', 16);
+      document.documentElement.style.setProperty('--article-size', fontSize + 'px');
+      if (sizeButton) {
+        sizeButton.onclick = () => {
+          fontSize = fontSize >= 20 ? 16 : fontSize + 2;
+          document.documentElement.style.setProperty('--article-size', fontSize + 'px');
+          storage.set('lumina-font-size', fontSize);
+          toast(`字号：${fontSize}px`);
+        };
+      }
+      const focusBtn = $('.focus-toggle');
+      if (focusBtn) {
+        focusBtn.onclick = () => {
+          const active = document.body.classList.toggle('focus-mode');
+          focusBtn.setAttribute('aria-pressed', String(active));
+        };
+      }
+      const bookmarkBtn = $('.bookmark-toggle');
+      if (bookmarkBtn) {
+        const syncBm = () => bookmarkBtn.setAttribute('aria-pressed', String(storage.get('lumina-saved', []).includes(location.pathname)));
+        syncBm();
+        bookmarkBtn.onclick = () => {
+          const all = storage.get('lumina-saved', []), idx = all.indexOf(location.pathname);
+          if (idx >= 0) all.splice(idx, 1); else all.push(location.pathname);
+          storage.set('lumina-saved', all);
+          syncBm();
+          toast(idx >= 0 ? '已取消收藏' : '已收藏');
+        };
+      }
+      const shareBtn = $('.share-button');
+      if (shareBtn) {
+        shareBtn.onclick = async () => {
+          await copy(location.origin + location.pathname);
+          toast('链接已复制');
+        };
+      }
+    } else {
+      $('.reading-progress').style.width = '0%';
     }
-  });
-
-  const sizeButton = $('.type-size');
-  let fontSize = storage.get('lumina-font-size', 16);
-  const applySize = () => document.documentElement.style.setProperty('--article-size', fontSize + 'px');
-  applySize();
-  sizeButton?.addEventListener('click', () => {
-    fontSize = fontSize >= 20 ? 16 : fontSize + 2;
-    applySize();
-    storage.set('lumina-font-size', fontSize);
-    toast(`正文字号：${fontSize}px`);
-  });
-
-  $('.focus-toggle')?.addEventListener('click', event => {
-    const active = document.body.classList.toggle('focus-mode');
-    event.currentTarget.setAttribute('aria-pressed', String(active));
-    toast(active ? '已开启专注阅读模式' : '已退出专注阅读模式');
-  });
-
-  const bookmark = $('.bookmark-toggle');
-  const syncBookmark = () => {
-    const active = saved().includes(location.pathname);
-    bookmark?.setAttribute('aria-pressed', String(active));
   };
-  syncBookmark();
-  bookmark?.addEventListener('click', () => {
-    const all = saved(), index = all.indexOf(location.pathname);
-    if (index >= 0) all.splice(index, 1);
-    else all.push(location.pathname);
-    storage.set('lumina-saved', all);
-    syncBookmark();
-    toast(index >= 0 ? '已移出本地收藏' : '已加入本地收藏');
-  });
 
-  $('.share-button')?.addEventListener('click', async () => {
+  // ── 8. Seamless PJAX Router (Music & Wallpaper Never Interrupt) ──
+  const container = $('#pjax-container');
+  const syncNavActive = pathname => {
+    $$('[data-nav-href]').forEach(a => {
+      const href = a.dataset.navHref;
+      const isCurrent = href === '/' ? (pathname === '/' || pathname === '/index.html') : pathname.startsWith(href);
+      if (isCurrent) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  };
+
+  const navigateTo = async (url, push = true) => {
     try {
-      await copy(location.origin + location.pathname);
-      toast('文章链接已复制');
+      const targetUrl = new URL(url, location.origin);
+      if (targetUrl.origin !== location.origin) { location.href = url; return; }
+      container?.classList.add('pjax-leave');
+      const res = await fetch(targetUrl.href);
+      if (!res.ok) { location.href = url; return; }
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const nextContainer = $('#pjax-container', doc);
+      if (!nextContainer) { location.href = url; return; }
+
+      document.title = doc.title;
+      document.body.className = doc.body.className;
+      container.innerHTML = nextContainer.innerHTML;
+      container.classList.remove('pjax-leave');
+      container.classList.add('pjax-enter');
+      setTimeout(() => container.classList.remove('pjax-enter'), 300);
+
+      if (push) history.pushState({}, '', targetUrl.href);
+      syncNavActive(targetUrl.pathname);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      initPageContent();
     } catch {
-      toast('请直接从地址栏复制链接');
+      location.href = url;
     }
+  };
+
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link || link.target === '_blank' || link.hasAttribute('download') || link.hasAttribute('data-no-pjax')) return;
+    const href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('javascript:')) return;
+    const targetUrl = new URL(link.href, location.origin);
+    if (targetUrl.origin !== location.origin) return;
+    if (targetUrl.pathname === location.pathname && targetUrl.hash) return;
+    e.preventDefault();
+    navigateTo(targetUrl.href, true);
   });
 
-  let tick = false;
-  const updateReading = () => {
-    const rect = article.getBoundingClientRect();
-    const height = Math.max(1, article.scrollHeight - innerHeight * 0.65);
-    const progress = Math.max(0, Math.min(100, (-rect.top + innerHeight * 0.2) / height * 100));
-    $('.reading-progress').style.width = progress + '%';
-    if ($('#reading-percent')) $('#reading-percent').textContent = Math.round(progress);
-    let active = headings[0];
-    headings.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.3) active = h; });
-    tocLinks.forEach(link => {
-      let id = '';
-      try { id = decodeURIComponent(link.hash.slice(1)); } catch {}
-      link.classList.toggle('active', id === active?.id);
-    });
-    tick = false;
-  };
-  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(updateReading); } }, { passive: true });
-  addEventListener('resize', updateReading);
-  updateReading();
+  addEventListener('popstate', () => navigateTo(location.href, false));
+
+  initPageContent();
 })();
