@@ -4,8 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  
   <title>Nozie&#39;s Blog · 不执笔墨，便化丹青</title>
   <meta name="description" content="If you cannot be the poet, be the poem">
+  <meta itemprop="name" content="Nozie&#39;s Blog · 不执笔墨，便化丹青">
+  <meta itemprop="description" content="If you cannot be the poet, be the poem">
+  <meta itemprop="image" content="https://luosky1.com/images/sky.webp">
+  <link rel="canonical" href="https://luosky1.com/tags/%E6%9C%80%E7%9F%AD%E8%B7%AF/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nozie's Blog">
+  <meta property="og:title" content="Nozie&#39;s Blog · 不执笔墨，便化丹青">
+  <meta property="og:description" content="If you cannot be the poet, be the poem">
+  <meta property="og:url" content="https://luosky1.com/tags/%E6%9C%80%E7%9F%AD%E8%B7%AF/">
+  <meta property="og:image" content="https://luosky1.com/images/sky.webp">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nozie&#39;s Blog · 不执笔墨，便化丹青">
+  <meta name="twitter:description" content="If you cannot be the poet, be the poem">
+  <meta name="twitter:image" content="https://luosky1.com/images/sky.webp">
   <meta name="theme-color" content="#eef5fb">
   <link rel="icon" href="/images/avatar.jpg">
   <link rel="alternate" type="application/atom+xml" title="Nozie's Blog" href="/atom.xml">
@@ -17,7 +33,7 @@
       document.documentElement.dataset.bg = savedBg || 'sky';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261129a">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261206a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" " data-root="/">
@@ -47,15 +63,15 @@
       
       <nav class="desktop-nav" aria-label="主导航">
         
-          <a href="/" >首页</a>
+          <a href="/" data-nav-href="/" >首页</a>
         
-          <a href="/library/" >文章书架</a>
+          <a href="/library/" data-nav-href="/library/" >文章书架</a>
         
-          <a href="/archives/" >时间归档</a>
+          <a href="/archives/" data-nav-href="/archives/" >时间归档</a>
         
-          <a href="/photos/" >画廊</a>
+          <a href="/photos/" data-nav-href="/photos/" >画廊</a>
         
-          <a href="/about/" >关于</a>
+          <a href="/about/" data-nav-href="/about/" >关于</a>
         
       </nav>
 
@@ -82,23 +98,25 @@
     </div>
     <nav class="mobile-nav" aria-label="手机导航" hidden>
       
-        <a href="/" >首页</a>
+        <a href="/" data-nav-href="/" >首页</a>
       
-        <a href="/library/" >文章书架</a>
+        <a href="/library/" data-nav-href="/library/" >文章书架</a>
       
-        <a href="/archives/" >时间归档</a>
+        <a href="/archives/" data-nav-href="/archives/" >时间归档</a>
       
-        <a href="/photos/" >画廊</a>
+        <a href="/photos/" data-nav-href="/photos/" >画廊</a>
       
-        <a href="/about/" >关于</a>
+        <a href="/about/" data-nav-href="/about/" >关于</a>
       
     </nav>
   </header>
 
-  
+  <!-- PJAX Dynamic Viewport (Preserves Music & Wallpaper Continuity) -->
+  <div id="pjax-viewport">
+    
 
-  <div class="blog-shell" id="blog">
-    <main id="main" class="wrap">
+    <div class="blog-shell" id="blog">
+      <main id="main" class="wrap">
 <header class="page-heading glass">
   <div>
     <span class="eyebrow">CHRONOLOGICAL TIMELINE</span>
@@ -135,21 +153,22 @@
 
 </main>
 
-    <footer class="site-footer wrap">
-      <div class="footer-left">
-        <span class="footer-brand">Nozie<span>.</span></span>
-        <span class="footer-copy">© 2024 – 2026 Nozie's Blog · 愿你眼里有光，心中有诗</span>
-      </div>
-      <div class="footer-links">
-        <a href="/library/">书架</a>
-        <a href="/archives/">归档</a>
-        <a href="/photos/">画廊</a>
-        <a href="/about/">关于</a>
-        <a href="/atom.xml" aria-label="订阅 RSS" title="RSS 订阅"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
-        <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
-        <button class="icon-button to-top" aria-label="回到顶部" title="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
-      </div>
-    </footer>
+      <footer class="site-footer wrap">
+        <div class="footer-left">
+          <span class="footer-brand">Nozie<span>.</span></span>
+          <span class="footer-copy">© 2024 – 2026 Nozie's Blog · 愿你眼里有光，心中有诗</span>
+        </div>
+        <div class="footer-links">
+          <a href="/library/">书架</a>
+          <a href="/archives/">归档</a>
+          <a href="/photos/">画廊</a>
+          <a href="/about/">关于</a>
+          <a href="/atom.xml" data-no-pjax aria-label="订阅 RSS" title="RSS 订阅"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
+          <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
+          <button class="icon-button to-top" aria-label="回到顶部" title="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+        </div>
+      </footer>
+    </div>
   </div>
 
   <!-- Interactive Witch / Neko Mascot Companion -->
@@ -222,6 +241,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261129a" defer></script>
+  <script src="/js/lumina.js?v=20261206a" defer></script>
 </body>
 </html>
