@@ -19,18 +19,25 @@
   <meta name="theme-color" content="#ECF7FF">
   <link rel="icon" href="/images/avatar.jpg">
   <link rel="alternate" type="application/atom+xml" title="Nozie" href="/atom.xml">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreenr.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Medium.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Semibold.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/misans@4.0.0/lib/Normal/MiSans-Bold.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@500;600;700;800&display=swap">
   <script>
     try {
       const savedTheme = localStorage.getItem('lumina-theme-v4');
       document.documentElement.dataset.theme = savedTheme || 'light';
       const savedVeil = localStorage.getItem('lumina-veil-v5');
       document.documentElement.dataset.veil = savedVeil || 'airy';
+      const savedFont = localStorage.getItem('lumina-font-v1');
+      document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261223c">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261223d">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" " data-root="/">
@@ -78,6 +85,9 @@
         <button type="button" class="mag-icon-btn music-toggle magnetic-el" data-magnet="0.24" id="music-toggle" aria-label="播放旋律" title="播放 / 暂停旋律" aria-pressed="false">
           <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </button>
+        <button type="button" class="mag-icon-btn font-cycle-btn magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
+          <span class="aa-glyph">Aa</span>
         </button>
         <button type="button" class="mag-icon-btn veil-cycle-btn magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
@@ -352,6 +362,6 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261223c" defer></script>
+  <script src="/js/lumina.js?v=20261223d" defer></script>
 </body>
 </html>

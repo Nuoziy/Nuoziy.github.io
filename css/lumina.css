@@ -40,8 +40,16 @@
   --shadow-sheet: 0 12px 34px rgba(15, 52, 96, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --shadow-cyan: 0 12px 32px rgba(102, 204, 255, 0.22);
 
-  --font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  /* High-Clarity Aesthetic Font System:
+     - --font-sans: Outfit (geometric Latin) + MiSans (native 380/520/630 crisp CJK UI & Headings, zero Microsoft YaHei!)
+     - --font-wenkai: LXGW WenKai Screen R (screen-thickened poetic calligraphy, native 400 with zero faux-bold blur!)
+     - --font-prose: Defaults to WenKai Screen R for warm editorial reading; switchable to MiSans via top-bar Aa button
+     - --font-latin-editorial: Cormorant Garamond for poetic English quotes */
+  --font-sans: "Outfit", "MiSans", "HarmonyOS Sans SC", "PingFang SC", system-ui, sans-serif;
+  --font-wenkai: "Outfit", "LXGW WenKai Screen R", "LXGW WenKai", "Kaiti SC", serif;
+  --font-serif: "Outfit", "MiSans", "HarmonyOS Sans SC", "PingFang SC", sans-serif;
+  --font-prose: var(--font-wenkai);
+  --font-quote-en: "Cormorant Garamond", "LXGW WenKai Screen R", Georgia, serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -68,6 +76,11 @@ html[data-veil="paper"]:not([data-theme="dark"]) {
   --sheet-hover: rgba(255, 255, 255, 0.86);
   --sheet-strong: rgba(255, 255, 255, 0.86);
   --sheet-reader: rgba(255, 255, 255, 0.84);
+}
+
+/* Optional Full-MiSans Ultra-Clean Modern Reading Mode (Toggle via Top Bar "Aa") */
+html[data-font="misans"] {
+  --font-prose: var(--font-sans);
 }
 
 /* Night Reading Mode Parity (Also Zero-Blur Crystal Clear!) */
@@ -116,9 +129,11 @@ body {
   margin: 0;
   color: var(--ink-primary);
   background: transparent;
-  font: 15.5px/1.82 var(--font-sans);
-  letter-spacing: 0.015em;
+  font: 400 16px/1.86 var(--font-sans);
+  letter-spacing: 0.018em;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 
@@ -460,6 +475,14 @@ time, .spread-num, .stream-serial, .dir-idx, .dir-date, .colophon-metrics b, .sc
   background: rgba(102, 204, 255, 0.20);
 }
 
+.aa-glyph {
+  font: 600 13.5px/1 var(--font-wenkai);
+  letter-spacing: -0.02em;
+}
+html[data-font="misans"] .aa-glyph {
+  font: 700 13px/1 var(--font-sans);
+}
+
 .moon-icon { display: none; }
 [data-theme="dark"] .sun-icon { display: none; }
 [data-theme="dark"] .moon-icon { display: inline-flex; }
@@ -615,10 +638,12 @@ body.is-post .scroll-rail {
 .cover-headline {
   position: relative;
   margin-top: -0.34em;
-  font: 700 clamp(2rem, 3.8vw, 3.15rem)/1.22 var(--font-serif);
-  letter-spacing: 0.03em;
+  font: 400 clamp(2.1rem, 3.9vw, 3.25rem)/1.24 var(--font-wenkai);
+  font-synthesis: none;
+  -webkit-text-stroke: 0.35px currentColor;
+  letter-spacing: 0.05em;
   color: var(--ink-primary);
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.75);
 }
 
 [data-theme="dark"] .cover-headline {
@@ -639,7 +664,8 @@ body.is-post .scroll-rail {
 }
 
 .cover-en-quote {
-  font: italic 14.5px/1.6 Georgia, var(--font-serif);
+  font: italic 600 17px/1.55 var(--font-quote-en);
+  letter-spacing: 0.02em;
   color: var(--ink-secondary);
   padding-left: 12px;
   border-left: 2px solid #66CCFF;
@@ -861,7 +887,9 @@ body.is-post .scroll-rail {
 }
 
 .whisper-text {
-  font: 600 14px/1.5 var(--font-serif);
+  font: 400 15px/1.55 var(--font-wenkai);
+  font-synthesis: none;
+  letter-spacing: 0.02em;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -963,7 +991,8 @@ body.is-post .scroll-rail {
 }
 
 .whisper-card p {
-  font: 600 14px/1.72 var(--font-serif);
+  font: 400 15px/1.76 var(--font-wenkai);
+  font-synthesis: none;
   color: var(--ink-primary);
 }
 
@@ -1223,7 +1252,8 @@ body.is-post .scroll-rail {
 }
 
 .stream-title {
-  font: 700 clamp(21px, 2.3vw, 27px)/1.36 var(--font-serif);
+  font: 630 clamp(21px, 2.25vw, 26.5px)/1.38 var(--font-sans);
+  letter-spacing: 0.015em;
   margin-bottom: 16px;
   color: var(--ink-primary);
 }
@@ -1254,8 +1284,9 @@ body.is-post .scroll-rail {
 }
 
 .stream-prose {
-  font-size: 15.4px;
-  line-height: 1.86;
+  font: 400 16px/1.9 var(--font-prose);
+  font-synthesis: none;
+  letter-spacing: 0.02em;
   color: var(--ink-primary);
   display: flex;
   flex-direction: column;
@@ -1376,7 +1407,8 @@ body.is-post .scroll-rail {
 }
 
 .specimen-quote {
-  font: italic 13.5px/1.7 var(--font-serif);
+  font: 400 14.5px/1.75 var(--font-wenkai);
+  font-synthesis: none;
   color: var(--ink-secondary);
 }
 
@@ -1858,7 +1890,8 @@ body.is-post .scroll-rail {
 }
 
 .dir-title strong {
-  font: 650 15.5px/1.4 var(--font-serif);
+  font: 520 15.5px/1.45 var(--font-sans);
+  letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2018,7 +2051,8 @@ body.is-post .scroll-rail {
 
 .spine-vtitle {
   writing-mode: vertical-rl;
-  font: 700 14px/1.2 var(--font-serif);
+  font: 400 15px/1.25 var(--font-wenkai);
+  font-synthesis: none;
   letter-spacing: 0.08em;
   color: var(--ink-primary);
   max-height: 146px;
@@ -2105,7 +2139,8 @@ body.is-post .scroll-rail {
 }
 
 .spine-note {
-  font: 500 14.5px/1.72 var(--font-sans);
+  font: 400 15.2px/1.76 var(--font-prose);
+  font-synthesis: none;
   color: var(--ink-secondary);
 }
 
@@ -2379,7 +2414,8 @@ body.is-post .scroll-rail {
 }
 
 .reader-head h1 {
-  font: 700 clamp(25px, 3vw, 35px)/1.34 var(--font-serif);
+  font: 630 clamp(25px, 3vw, 34px)/1.36 var(--font-sans);
+  letter-spacing: 0.015em;
 }
 
 .reader-tags {
@@ -2404,14 +2440,21 @@ body.is-post .scroll-rail {
 }
 
 .article-body {
-  font-size: 16.2px;
-  line-height: 1.88;
+  font: 400 16.6px/1.92 var(--font-prose);
+  font-synthesis: none;
+  letter-spacing: 0.022em;
   color: var(--ink-primary);
   overflow-wrap: anywhere;
 }
 
+.article-body strong,
+.stream-prose strong {
+  font-family: var(--font-sans);
+  font-weight: 630;
+}
+
 .article-body > h1 {
-  font: 700 24px/1.4 var(--font-serif);
+  font: 630 23.5px/1.42 var(--font-sans);
   margin: 36px 0 16px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
@@ -2419,13 +2462,13 @@ body.is-post .scroll-rail {
 .article-body > h1:first-child,
 .article-body > h2:first-child { margin-top: 0; }
 .article-body h2 {
-  font: 700 20.5px/1.4 var(--font-serif);
+  font: 630 20px/1.42 var(--font-sans);
   margin: 30px 0 14px;
   padding-left: 12px;
   border-left: 3px solid #66CCFF;
 }
 .article-body h3 {
-  font: 700 17.5px/1.45 var(--font-serif);
+  font: 520 17.5px/1.45 var(--font-sans);
   margin: 22px 0 10px;
 }
 .article-body p { margin: 16px 0; }

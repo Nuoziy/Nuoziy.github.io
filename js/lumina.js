@@ -260,6 +260,14 @@
     applyVeil(next.mode, true);
   });
 
+  // One-Click Aesthetic Typography Toggle ("文楷雅韵" vs "兰亭清黑")
+  $('#font-cycle-btn')?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.font === 'misans' ? 'wenkai' : 'misans';
+    document.documentElement.dataset.font = next;
+    try { localStorage.setItem('lumina-font-v1', next); } catch {}
+    toast(next === 'wenkai' ? '字体 // 霞鹜文楷 · 清雅混排' : '字体 // MiSans · 现代高清');
+  });
+
   // ── 3. Persistent Melody, Crystal Pentatonic "羽" Chime & Tianyi Stamp Registry ──
   let chimeCtx = null;
   const playYuChime = () => {
