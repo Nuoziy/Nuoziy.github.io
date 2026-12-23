@@ -1,409 +1,237 @@
+
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-bg="sky">
+<html lang="zh-CN" data-theme="light" data-veil="airy">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  
-  <title>hello world twice · Nozie&#39;s Blog</title>
+  <title>hello world twice · Nozie</title>
   <meta name="description" content="the first blog!!!">
-  <meta itemprop="name" content="hello world twice · Nozie&#39;s Blog">
-  <meta itemprop="description" content="the first blog!!!">
-  <meta itemprop="image" content="https://luosky1.com/images/sky.webp">
   <link rel="canonical" href="https://luosky1.com/2024/06/03/hello-world-twice/">
   <meta property="og:type" content="article">
-  <meta property="og:site_name" content="Nozie's Blog">
-  <meta property="og:title" content="hello world twice · Nozie&#39;s Blog">
+  <meta property="og:site_name" content="Nozie">
+  <meta property="og:title" content="hello world twice · Nozie">
   <meta property="og:description" content="the first blog!!!">
   <meta property="og:url" content="https://luosky1.com/2024/06/03/hello-world-twice/">
-  <meta property="og:image" content="https://luosky1.com/images/sky.webp">
+  <meta property="og:image" content="https://luosky1.com/images/winter.webp">
   <meta property="og:locale" content="zh_CN">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="hello world twice · Nozie&#39;s Blog">
-  <meta name="twitter:description" content="the first blog!!!">
-  <meta name="twitter:image" content="https://luosky1.com/images/sky.webp">
-  <meta name="theme-color" content="#eef5fb">
+  <meta name="theme-color" content="#ECF7FF">
   <link rel="icon" href="/images/avatar.jpg">
-  <link rel="alternate" type="application/atom+xml" title="Nozie's Blog" href="/atom.xml">
+  <link rel="alternate" type="application/atom+xml" title="Nozie" href="/atom.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
   <script>
     try {
-      const savedTheme = localStorage.getItem('lumina-theme');
-      document.documentElement.dataset.theme = savedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const savedBg = localStorage.getItem('lumina-bg');
-      document.documentElement.dataset.bg = savedBg || 'sky';
+      const savedTheme = localStorage.getItem('lumina-theme-v4');
+      document.documentElement.dataset.theme = savedTheme || 'light';
+      const savedVeil = localStorage.getItem('lumina-veil-v5');
+      document.documentElement.dataset.veil = savedVeil || 'airy';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261206a">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261223c">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
-  <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="reading-laser" aria-hidden="true"></div>
+  <canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
-  <!-- Ambient Multi-Mode Backdrop -->
-  <div class="wallpaper" aria-hidden="true">
-    <img class="wallpaper-sky" src="/images/sky.webp" alt="" fetchpriority="high">
-    <video id="wallpaper-video" muted loop playsinline preload="none" poster="/images/wallpaper-poster.jpg" data-src="/bg-wallpaper.mp4"></video>
-    <div class="wallpaper-overlay"></div>
+  <!-- Dedicated Crystal-Clear 2K Backstage Wallpaper: 窗畔初雪 (winter.webp) -->
+  <div class="panorama-stage" aria-hidden="true">
+    <img class="panorama-img" id="panorama-img" src="/images/winter.webp" alt="" width="2560" height="1440" fetchpriority="high">
+    <div class="panorama-scrim"></div>
+    <div class="panorama-grid-lines"></div>
   </div>
-  <canvas id="snow" aria-hidden="true"></canvas>
-  <canvas id="starlight-cursor" aria-hidden="true"></canvas>
 
-  <!-- Floating Top Navigation -->
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="/" aria-label="Nozie's Blog 首页">
-        <img class="brand-avatar" src="/images/avatar.jpg" alt="" width="34" height="34">
-        <span class="brand-text">
-          <strong>Nozie<span>.</span></strong>
-          <small>不执笔墨，便化丹青</small>
-        </span>
+  <!-- Persistent Audio -->
+  <audio id="bgm-audio" preload="metadata" loop src="/aaa.mp3"></audio>
+
+  <!-- Light-Toned Translucent Magazine Top Bar -->
+  <header class="mag-header">
+    <div class="mag-header-inner">
+      <a class="mag-brand magnetic-el" data-magnet="0.2" href="/" aria-label="Nozie 首页">
+        
+<svg class="tianyi-mark-svg" width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+  <rect x="6" y="6" width="16" height="16" rx="3" transform="rotate(45 14 14)" stroke="#38B6F6" stroke-width="1.8" fill="rgba(102,204,255,0.18)"/>
+  <path d="M9.5 16C11 11.2 14.5 9.2 19.2 9.4C16.6 11.2 15.8 13.2 18.2 13.6C15.1 15 11.8 16.6 9.5 16Z" fill="#2BA8EB"/>
+  <polygon points="14,2.5 16.4,5.3 14,8.1 11.6,5.3" fill="#2FD4A8"/>
+</svg>
+        <span class="mag-brand-name">NOZIE<i>.</i></span>
+        <span class="mag-swatch-tag">#66CCFF</span>
       </a>
 
-      
-      <nav class="desktop-nav" aria-label="主导航">
-        
-          <a href="/" data-nav-href="/" >首页</a>
-        
-          <a href="/library/" data-nav-href="/library/" >文章书架</a>
-        
-          <a href="/archives/" data-nav-href="/archives/" >时间归档</a>
-        
-          <a href="/photos/" data-nav-href="/photos/" >画廊</a>
-        
-          <a href="/about/" data-nav-href="/about/" >关于</a>
-        
+      <nav class="mag-nav" id="mag-nav" aria-label="章节导航">
+        <span class="nav-glide-pill" id="nav-glide-pill" aria-hidden="true"></span>
+        <a class="magnetic-el is-active" data-magnet="0.14" href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
+        <a class="magnetic-el" data-magnet="0.14" href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
+        <a class="magnetic-el" data-magnet="0.14" href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
+        <a class="magnetic-el" data-magnet="0.14" href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
+        <a class="magnetic-el" data-magnet="0.14" href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
       </nav>
 
-      <div class="header-actions">
-        <button class="search-trigger" aria-label="搜索文章 (Ctrl+K)" title="搜索文章 (Ctrl+K)">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-          <span>搜索</span>
-          <kbd>Ctrl K</kbd>
+      <div class="mag-actions">
+        <button type="button" class="mag-icon-btn search-trigger magnetic-el" data-magnet="0.24" aria-label="检索 (Ctrl+K)" title="检索文章 (Ctrl+K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
         </button>
-        <button class="icon-button bg-toggle" aria-label="切换背景壁纸（苍穹画卷 / 动态壁纸）" title="切换背景壁纸（苍穹画卷 / 动态壁纸）">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zM5 18l.8 2.2L8 21l-2.2.8L5 24l-.8-2.2L2 21l2.2-.8L5 18zm14-14l.7 1.8L21.5 6.5l-1.8.7L19 9l-.7-1.8L16.5 6.5l1.8-.7L19 4z"/></svg>
+        <button type="button" class="mag-icon-btn music-toggle magnetic-el" data-magnet="0.24" id="music-toggle" aria-label="播放旋律" title="播放 / 暂停旋律" aria-pressed="false">
+          <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <button class="icon-button music-quick-toggle" aria-label="播放/暂停背景音乐" title="播放/暂停背景音乐">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <button type="button" class="mag-icon-btn veil-cycle-btn magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
-        <button class="icon-button theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
-          <span class="sun-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
-          <span class="moon-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
+        <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
+          <span class="sun-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
+          <span class="moon-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
         </button>
-        <button class="icon-button menu-toggle" aria-label="展开菜单" aria-expanded="false">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <button type="button" class="mag-icon-btn menu-toggle" aria-label="菜单" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </div>
+
     <nav class="mobile-nav" aria-label="手机导航" hidden>
-      
-        <a href="/" data-nav-href="/" >首页</a>
-      
-        <a href="/library/" data-nav-href="/library/" >文章书架</a>
-      
-        <a href="/archives/" data-nav-href="/archives/" >时间归档</a>
-      
-        <a href="/photos/" data-nav-href="/photos/" >画廊</a>
-      
-        <a href="/about/" data-nav-href="/about/" >关于</a>
-      
+      <a href="/#sec-cover" data-chapter="sec-cover">00 卷首</a>
+      <a href="/#sec-articles" data-chapter="sec-articles">01 篇章</a>
+      <a href="/#sec-index" data-chapter="sec-index">02 索引</a>
+      <a href="/#sec-shelf" data-chapter="sec-shelf">03 拾光</a>
+      <a href="/#sec-about" data-chapter="sec-about">04 关于</a>
     </nav>
   </header>
 
-  <!-- PJAX Dynamic Viewport (Preserves Music & Wallpaper Continuity) -->
+  <!-- Right-Edge Architectural Magazine Scroll Ruler -->
+  <aside class="scroll-rail" id="scroll-rail" aria-label="阅读刻度">
+    <div class="rail-track"><div class="rail-fill" id="rail-fill"></div></div>
+    <a class="magnetic-el active" data-magnet="0.28" href="/#sec-cover" data-rail="sec-cover" title="卷首">00</a>
+    <a class="magnetic-el" data-magnet="0.28" href="/#sec-articles" data-rail="sec-articles" title="篇章">01</a>
+    <a class="magnetic-el" data-magnet="0.28" href="/#sec-index" data-rail="sec-index" title="索引">02</a>
+    <a class="magnetic-el" data-magnet="0.28" href="/#sec-shelf" data-rail="sec-shelf" title="拾光">03</a>
+    <a class="magnetic-el" data-magnet="0.28" href="/#sec-about" data-rail="sec-about" title="关于">04</a>
+  </aside>
+
+  <!-- Seamless PJAX Viewport -->
   <div id="pjax-viewport">
-    
+    <main id="main">
 
-    <div class="blog-shell" id="blog">
-      <main id="main" class="wrap">
-<nav class="article-breadcrumb" aria-label="面包屑导航">
-  <a href="/">首页</a>
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-  <a href="/library/">生活随笔</a>
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-  <span>正文阅读</span>
-</nav>
-
-<header class="article-header glass">
-  <div class="article-header-top">
-    <span class="kind-badge rose">生活随笔</span>
-    <span class="eyebrow">LIFE, IN WORDS</span>
+<div class="mag-wrap reader-wrap">
+  <div class="reader-topbar">
+    <a class="reader-back magnetic-el" data-magnet="0.22" href="/#sec-articles">← 返回文章长卷</a>
+    <span class="reader-code">#66CCFF // 生活随笔</span>
   </div>
-  <h1>hello world twice</h1>
-  <p class="article-description">the first blog!!!</p>
-  <div class="article-meta">
-    <img src="/images/avatar.jpg" alt="" width="28" height="28">
-    <strong>Nozie.</strong>
-    <span>·</span>
-    <time datetime="2024-06-03T04:46:06.000Z">2024 年 06 月 03 日</time>
-    <span>·</span>
-    <span>19 字</span>
-    <span>·</span>
-    <span>1 min read</span>
-  </div>
-  
-  <div class="article-tags">
-    
-      <a href="/tags/%E5%BB%BA%E7%AB%8B%E5%8D%9A%E5%AE%A2/"># 建立博客</a>
-    
-      <a href="/tags/hexo/"># hexo</a>
-    
-      <a href="/tags/next/"># next</a>
-    
-  </div>
-  
-</header>
 
-<div class="article-layout">
-  <article class="article-sheet glass">
-    <div class="reading-toolbar">
-      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/></svg> 沉浸正文</span>
-      <div>
-        <button class="type-size" aria-label="调整正文字号" title="切换字号">Aa</button>
-        <button class="icon-button focus-toggle" aria-label="专注阅读模式" title="专注阅读模式" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 12h8"/></svg></button>
-        <button class="icon-button bookmark-toggle" aria-label="收藏这篇文章" title="加入本地收藏" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg></button>
-      </div>
-    </div>
-
-    <details class="mobile-toc">
-      <summary>文章目录导航 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg></summary>
-      <nav aria-label="手机文章目录">
+  <div class="reader-grid has-toc">
+    <article class="reader-sheet">
+      <header class="reader-head">
+        <div class="reader-meta">
+          <time datetime="2024-06-03T04:46:06.000Z">2024.06.03</time>
+          <span>/</span>
+          <span>19 字</span>
+          <span>/</span>
+          <span>1 MIN</span>
+        </div>
+        <h1>hello world twice</h1>
         
-          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#2024-7-24"><span class="toc-text">2024&#x2F;7&#x2F;24</span></a></li></ol>
+        <div class="reader-tags">
+          
+            <a class="magnetic-el" data-magnet="0.18" href="/tags/%E5%BB%BA%E7%AB%8B%E5%8D%9A%E5%AE%A2/">#建立博客</a>
+          
+            <a class="magnetic-el" data-magnet="0.18" href="/tags/hexo/">#hexo</a>
+          
+            <a class="magnetic-el" data-magnet="0.18" href="/tags/next/">#next</a>
+          
+        </div>
         
-      </nav>
-    </details>
+      </header>
 
-    <div class="article-body"><p><del>这里记下一点杂谈吧</del></p>
+      <div class="article-body"><p><del>这里记下一点杂谈吧</del></p>
 <h1 id="2024-7-24"><a href="#2024-7-24" class="headerlink" title="2024/7/24"></a>2024/7/24</h1></div>
 
-    <div class="article-signoff">
-      <span>✦</span>
-      <p>文字至此，思绪未完。不执笔墨，便化丹青。</p>
-      <span class="signature">Nozie.</span>
-    </div>
-
-    <!-- Interactive Emoji Reactions Bar -->
-    <div class="article-reactions" id="article-reactions" aria-label="文章互动反馈">
-      <span class="reactions-label">觉得有收获？点个印记喵 ✨</span>
-      <div class="reactions-pills">
-        <button type="button" class="reaction-pill" data-reaction="rocket">
-          <span class="reaction-emoji">🚀</span>
-          <span class="reaction-text">醍醐灌顶</span>
-          <b class="reaction-count">0</b>
+      <!-- Module 10 // End-of-Article Tianyi "羽" Watercolor Resonance Seal -->
+      <div class="stamp-altar" id="stamp-altar">
+        <div class="stamp-altar-line"></div>
+        <button type="button"
+                class="tianyi-stamp-btn magnetic-el"
+                data-magnet="0.28"
+                data-stamp-key="/2024/06/03/hello-world-twice/"
+                aria-pressed="false">
+          <span class="stamp-ink-ring" aria-hidden="true"></span>
+          <span class="stamp-seal-box">
+            
+<svg class="tianyi-seal-svg" width="72" height="72" viewBox="0 0 88 88" fill="none" aria-hidden="true">
+  <rect x="6" y="6" width="76" height="76" rx="10" stroke="currentColor" stroke-width="2.4" stroke-dasharray="62 4 48 3"/>
+  <rect x="11.5" y="11.5" width="65" height="65" rx="6" stroke="currentColor" stroke-width="1.15" stroke-opacity="0.72"/>
+  <path d="M18 18h7M18 18v7M70 18h-7M70 18v7M18 70h7M18 70v-7M70 70h-7M70 70v-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Left Wing-Feather Radical + Right Yu/Sanskrit Motif -->
+  <path d="M24 28h15v32c0 3-2 4-5 2M24 38h13M24 48h13" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M47 28h17v32c0 3-2 4-5 2M47 38h15M47 48h15" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M26 65c8 3.5 18 3.5 26 0 4-1.6 8-1.6 11 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="44,15 47.2,19 44,23 40.8,19" fill="#2FD4A8"/>
+</svg>
+          </span>
+          <span class="stamp-meta">
+            <strong class="stamp-title">钤下「羽」印 · 留存共鸣</strong>
+            <small class="stamp-sub">CLICK · 盖下天依蓝水色印记</small>
+          </span>
         </button>
-        <button type="button" class="reaction-pill" data-reaction="heart">
-          <span class="reaction-emoji">❤️</span>
-          <span class="reaction-text">写得超棒</span>
-          <b class="reaction-count">0</b>
-        </button>
-        <button type="button" class="reaction-pill" data-reaction="fire">
-          <span class="reaction-emoji">🔥</span>
-          <span class="reaction-text">硬核干货</span>
-          <b class="reaction-count">0</b>
-        </button>
-        <button type="button" class="reaction-pill" data-reaction="cat">
-          <span class="reaction-emoji">🐱</span>
-          <span class="reaction-text">喵呜打卡</span>
-          <b class="reaction-count">0</b>
-        </button>
+        <div class="stamp-altar-line"></div>
       </div>
-    </div>
-
-    
-    <!-- Previous / Next Post Glass Navigation Cards -->
-    <nav class="post-prev-next" aria-label="相邻文章导航">
-      
-      <a class="pn-card pn-prev" href="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/">
-        <span class="pn-label">← 上一篇（更新）</span>
-        <strong class="pn-title">扫描线</strong>
-        <span class="pn-meta">算法笔记 · 2024-07-24</span>
-      </a>
-      
 
       
-      <div class="pn-card pn-empty pn-next" aria-hidden="true">
-        <span class="pn-label">✦ 故事的起点</span>
-        <strong class="pn-title">这是最早的一篇记录</strong>
-      </div>
-      
-    </nav>
-    
-
-    <div class="article-bottom">
-      <a class="btn-secondary" href="/library/">← 返回文章书架</a>
-      <button class="btn-secondary share-button">复制文章链接 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>
-    </div>
-
-    <!-- GitHub Discussions / Utterances & Giscus Comments Section -->
-    <section class="article-comments" id="article-comments" aria-label="文章评论区">
-      <div class="comments-header">
-        <div>
-          <span class="eyebrow">GITHUB DISCUSSIONS & COMMENTS</span>
-          <h3>读者留言板</h3>
-        </div>
-        <div class="comments-tabs">
-          <button type="button" class="comment-engine-btn active" data-engine="utterances">GitHub Issues 评论</button>
-          <button type="button" class="comment-engine-btn" data-engine="giscus">GitHub Discussions</button>
-        </div>
-      </div>
-      <div class="comments-mount" id="comments-mount" data-repo="Nuoziy/Nuoziy.github.io"></div>
-    </section>
-  </article>
-
-  <aside class="article-aside">
-    <div class="toc-wrap glass">
-      <span class="eyebrow">ON THIS PAGE</span>
-      <h2>目录导览</h2>
-      <nav id="article-toc" aria-label="文章目录">
+      <nav class="reader-prev-next" aria-label="相邻文章">
         
-          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#2024-7-24"><span class="toc-text">2024&#x2F;7&#x2F;24</span></a></li></ol>
+          <a class="rpn-link magnetic-el" data-magnet="0.14" href="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/">
+            <small>← PREV</small>
+            <strong>扫描线</strong>
+          </a>
+        
+
         
       </nav>
-      <div class="reading-percent">
-        <span>阅读进度 <b id="reading-percent">0</b>%</span>
-        <button class="text-link to-top">回到顶部 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+      
+
+      <section class="reader-comments" id="article-comments" aria-label="评论">
+        <div class="comments-mount" id="comments-mount" data-repo="Nuoziy/Nuoziy.github.io"></div>
+      </section>
+    </article>
+
+    
+    <aside class="reader-toc" aria-label="目录">
+      <div class="reader-toc-card">
+        <span class="toc-label">INDEX // 章节导航</span>
+        <nav id="article-toc" class="toc-nav-wrap">
+          <span class="toc-hover-pill" id="toc-hover-pill" aria-hidden="true"></span>
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#2024-7-24"><span class="toc-text">2024&#x2F;7&#x2F;24</span></a></li></ol>
+        </nav>
       </div>
-    </div>
-  </aside>
+    </aside>
+    
+  </div>
 </div>
-
-
-<section class="related-section">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">KEEP READING</span>
-      <h2>同专题推荐<span class="section-dot">.</span></h2>
-    </div>
-  </div>
-  <div class="related-grid">
-    
-      
-<article class="post-row" data-kind="生活随笔" data-tags="杂谈">
-  <div class="row-symbol rose">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4c-4-4-12 1-12 7v5h5c6 0 11-8 7-12ZM4 20 17 7M8 16v-5m0 5h5"/></svg>
-  </div>
-  <div class="row-content">
-    <div class="row-meta">
-      <span class="kind-badge rose">生活随笔</span>
-      <time datetime="2024-07-25T03:36:32.000Z">2024-07-25</time>
-      <span>·</span>
-      <span>220 字</span>
-      
-    </div>
-    <h3><a href="/2024/07/25/%E6%9D%82%E5%BF%B5/">失眠的信</a></h3>
-    <p>晚安</p>
-    
-    <div class="row-tags">
-      
-        <a href="/tags/%E6%9D%82%E8%B0%88/"># 杂谈</a>
-      
-    </div>
-    
-  </div>
-  <div class="row-end">
-    <span class="read-time">1 min read</span>
-    <a class="row-arrow" href="/2024/07/25/%E6%9D%82%E5%BF%B5/" aria-label="阅读 失眠的信">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-    </a>
-  </div>
-</article>
-
-    
-  </div>
-</section>
-
 </main>
-
-      <footer class="site-footer wrap">
-        <div class="footer-left">
-          <span class="footer-brand">Nozie<span>.</span></span>
-          <span class="footer-copy">© 2024 – 2026 Nozie's Blog · 愿你眼里有光，心中有诗</span>
-        </div>
-        <div class="footer-links">
-          <a href="/library/">书架</a>
-          <a href="/archives/">归档</a>
-          <a href="/photos/">画廊</a>
-          <a href="/about/">关于</a>
-          <a href="/atom.xml" data-no-pjax aria-label="订阅 RSS" title="RSS 订阅"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="19" r="1"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg></a>
-          <a href="https://github.com/Nuoziy" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.4c0-1 .1-1.5-.5-2.1 3-.3 6-1.5 6-6a4.8 4.8 0 0 0-1.3-3.3 4.5 4.5 0 0 0-.1-3.3s-1.1-.4-3.6 1.3a12.7 12.7 0 0 0-6.5 0C6.5 2.5 5.4 2.9 5.4 2.9a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4 9.5c0 4.5 3 5.7 6 6-.5.5-.6 1.1-.6 2.1V21"/></svg></a>
-          <button class="icon-button to-top" aria-label="回到顶部" title="回到顶部"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
-        </div>
-      </footer>
-    </div>
   </div>
 
-  <!-- Interactive Witch / Neko Mascot Companion -->
-  <aside class="mascot-widget" id="mascot-widget" aria-label="博客看板娘小助手">
-    <div class="mascot-bubble glass" id="mascot-bubble">
-      <p id="mascot-speech">欢迎来到 Nozie 的星海花园喵～点我可以聊算法或者施放小魔法哦 ✨</p>
-      <div class="mascot-quick-actions">
-        <button type="button" data-mascot-action="quote">🎲 换句台词</button>
-        <button type="button" data-mascot-action="apple">🍎 喂小蛇</button>
-        <button type="button" data-mascot-action="bg">🌌 换壁纸</button>
-        <button type="button" data-mascot-action="top">🚀 回顶部</button>
-      </div>
-    </div>
-    <div class="mascot-avatar-row">
-      <button class="mascot-character" id="mascot-btn" aria-label="与看板娘互动" title="点我互动喵~">
-        <img class="mascot-img-neko" src="/images/aaaa.png" alt="猫娘小助手" width="58" height="58">
-        <span class="mascot-sparkle">✦</span>
-      </button>
-      <button class="mascot-hide-btn" id="mascot-toggle-bubble" aria-label="隐藏或显示对话气泡" title="收起/展开对话框">×</button>
-    </div>
-  </aside>
-
-  <!-- Floating Glass Music Capsule with Real Web Audio Spectrum Visualizer -->
-  <aside class="music-capsule glass" id="music-capsule" aria-label="背景音乐播放器">
-    <audio id="bgm-audio" preload="metadata" loop crossorigin="anonymous"></audio>
-    <button class="music-disc" id="music-play-btn" aria-label="播放背景音乐" title="点击播放/暂停">
-      <img src="/images/avatar.jpg" alt="专辑封面" width="40" height="40">
-      <span class="music-play-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
-      <span class="music-pause-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none"/></svg></span>
-    </button>
-    <div class="music-meta">
-      <div class="music-title-row">
-        <span class="music-title" id="music-track-title">随风而栖的旋律</span>
-        <button class="music-next-btn" id="music-next-btn" title="切换下一首旋律" aria-label="切换下一首旋律">⇄</button>
-        <span class="music-time" id="music-time">0:00</span>
-      </div>
-      <canvas class="music-spectrum" id="music-spectrum" width="156" height="18" aria-hidden="true"></canvas>
-      <div class="music-bar" id="music-bar" role="slider" aria-label="播放进度" tabindex="0">
-        <div class="music-bar-fill" id="music-bar-fill"></div>
-      </div>
-    </div>
-    <button class="music-collapse" id="music-collapse" aria-label="收起或展开音乐胶囊" title="收起/展开播放器">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-    </button>
-  </aside>
-
-  <!-- Search Modal -->
-  <dialog class="search-dialog" aria-labelledby="search-title">
+  <!-- Search Dialog -->
+  <dialog class="search-dialog" aria-label="检索">
     <div class="search-top">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-      <label class="sr-only" id="search-title" for="search-input">搜索文章</label>
-      <input id="search-input" type="search" placeholder="搜索文章标题、标签、算法或正文关键词…" autocomplete="off">
-      <button class="icon-button search-close" aria-label="关闭搜索"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+      <input id="search-input" type="search" placeholder="检索标题、标签、算法或正文…" autocomplete="off">
+      <button type="button" class="mag-icon-btn search-close magnetic-el" data-magnet="0.2" aria-label="关闭"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="search-content">
-      <p class="search-caption">输入关键词即时检索全站笔记</p>
       <div id="search-results" aria-live="polite"></div>
-    </div>
-    <div class="search-footer">
-      <span><kbd>Enter</kbd> 打开第一项</span>
-      <span><kbd>ESC</kbd> 关闭窗口</span>
     </div>
   </dialog>
 
   <!-- Image Lightbox -->
-  <dialog class="lightbox" aria-label="查看大图">
-    <button class="icon-button lightbox-close" aria-label="关闭大图"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  <dialog class="lightbox" aria-label="全屏查看">
+    <button type="button" class="mag-icon-btn lightbox-close" aria-label="关闭"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <img alt="">
     <p></p>
   </dialog>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261206a" defer></script>
+  <script src="/js/lumina.js?v=20261223c" defer></script>
 </body>
 </html>
