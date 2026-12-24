@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-theme="light" data-veil="airy">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>欧几里得算法, 中国剩余定理 · Nozie</title>
   <meta name="description" content="数论专题">
@@ -37,7 +37,7 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261223d">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261224a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
@@ -86,10 +86,10 @@
           <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <button type="button" class="mag-icon-btn font-cycle-btn magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
+        <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
         <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
@@ -102,12 +102,22 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" aria-label="手机导航" hidden>
-      <a href="/#sec-cover" data-chapter="sec-cover">00 卷首</a>
-      <a href="/#sec-articles" data-chapter="sec-articles">01 篇章</a>
-      <a href="/#sec-index" data-chapter="sec-index">02 索引</a>
-      <a href="/#sec-shelf" data-chapter="sec-shelf">03 拾光</a>
-      <a href="/#sec-about" data-chapter="sec-about">04 关于</a>
+    <nav class="mobile-nav" aria-label="手机导航与偏好" hidden>
+      <div class="mobile-nav-chapters">
+        <a href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
+        <a href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
+        <a href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
+        <a href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
+        <a href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
+      </div>
+      <div class="mobile-nav-prefs">
+        <button type="button" class="mobile-pref-btn" data-mobile-font>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> <span id="mobile-font-label">字体 · 霞鹜文楷</span>
+        </button>
+        <button type="button" class="mobile-pref-btn" data-mobile-veil>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg> <span id="mobile-veil-label">透景 · 柔纱</span>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -157,7 +167,19 @@
         
       </header>
 
-      <div class="article-body"><h1 id="关于gcd-最大公约数-的欧几里得算法"><a href="#关于gcd-最大公约数-的欧几里得算法" class="headerlink" title="关于gcd(最大公约数)的欧几里得算法"></a>关于gcd(最大公约数)的欧几里得算法</h1><h2 id="朴素的欧几里得算法"><a href="#朴素的欧几里得算法" class="headerlink" title="朴素的欧几里得算法"></a>朴素的欧几里得算法</h2><p>欧几里得算法依赖于一个朴素的公式:</p>
+      
+      <details class="mobile-toc" id="mobile-toc">
+        <summary>
+          <span>INDEX // 章节导览</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <nav class="mobile-toc-body" aria-label="章节导览">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B3%E4%BA%8Egcd-%E6%9C%80%E5%A4%A7%E5%85%AC%E7%BA%A6%E6%95%B0-%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95"><span class="toc-text">关于gcd(最大公约数)的欧几里得算法</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%B4%E7%B4%A0%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95"><span class="toc-text">朴素的欧几里得算法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#exgcd-%E6%8B%93%E5%B1%95%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95"><span class="toc-text">exgcd(拓展欧几里得算法)</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#exgcd%E6%98%AF%E5%B9%B2%E4%BB%80%E4%B9%88%E7%9A%84"><span class="toc-text">exgcd是干什么的</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#exgcd%E6%B1%82%E9%80%86%E5%85%83"><span class="toc-text">exgcd求逆元</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%99%84-%E8%A3%B4%E8%9C%80%E5%AE%9A%E7%90%86-Bezout%E2%80%99s-Identity"><span class="toc-text">附: 裴蜀定理 (Bézout’s Identity)</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%B8%AD%E5%9B%BD%E5%89%A9%E4%BD%99%E5%AE%9A%E7%90%86-CRT"><span class="toc-text">中国剩余定理(CRT)</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%B4%E7%B4%A0%E7%9A%84%E4%B8%AD%E5%9B%BD%E5%89%A9%E4%BD%99%E5%AE%9A%E7%90%86%E8%A7%A3%E5%86%B3%E5%90%8C%E4%BD%99%E6%96%B9%E7%A8%8B%E7%BB%84"><span class="toc-text">朴素的中国剩余定理解决同余方程组</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A6%82%E5%BF%B5"><span class="toc-text">概念</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%81%E6%98%8E"><span class="toc-text">证明</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#exCRT"><span class="toc-text">exCRT</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%A3%B4%E8%9C%80%E7%AD%89%E5%BC%8F"><span class="toc-text">裴蜀等式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%81%E6%98%8E-1"><span class="toc-text">证明</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#Lucas%E5%AE%9A%E7%90%86"><span class="toc-text">Lucas定理</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9A%E4%B9%89"><span class="toc-text">定义</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%81%E6%98%8E-2"><span class="toc-text">( 证明 )</span></a></li></ol></li></ol>
+        </nav>
+      </details>
+      
+
+      <div class="article-body" data-post-title="欧几里得算法, 中国剩余定理"><h1 id="关于gcd-最大公约数-的欧几里得算法"><a href="#关于gcd-最大公约数-的欧几里得算法" class="headerlink" title="关于gcd(最大公约数)的欧几里得算法"></a>关于gcd(最大公约数)的欧几里得算法</h1><h2 id="朴素的欧几里得算法"><a href="#朴素的欧几里得算法" class="headerlink" title="朴素的欧几里得算法"></a>朴素的欧几里得算法</h2><p>欧几里得算法依赖于一个朴素的公式:</p>
 <p><div class="katex-copyable katex-block-wrap" data-tex="gcd(a, b) &#x3D; gcd(b, a \% b)" title="点击复制 LaTeX 公式"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>a</mi><mi mathvariant="normal">%</mi><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">gcd(a, b) = gcd(b, a \% b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord">%</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></div></p>
 <p>如果 <span class="katex-copyable" data-tex="a, b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> , 那么 <span class="katex-copyable" data-tex="a, a mod b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>a</mi><mi>m</mi><mi>o</mi><mi>d</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a, a mod b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">am</span><span class="mord mathnormal">o</span><span class="mord mathnormal">d</span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数也为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> .<br>易于理解的, <span class="katex-copyable" data-tex="gcd(a, b) \times lcm(a, b) &#x3D; a \times b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>×</mo><mi>l</mi><mi>c</mi><mi>m</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>×</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">gcd(a, b) \times lcm(a, b) = a \times b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">c</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> .<br>C++的代码实现:</p>
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs C++"><span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">gcd</span><span class="hljs-params">(<span class="hljs-type">int</span> a, <span class="hljs-type">int</span> b)</span> </span>&#123;<br>    <span class="hljs-keyword">return</span> (b ? a : <span class="hljs-built_in">gcd</span>(b, a % b));<br>&#125;<br></code></pre></td></tr></table></figure>
@@ -230,8 +252,8 @@
                 data-magnet="0.28"
                 data-stamp-key="/2024/07/24/shulun/"
                 aria-pressed="false">
-          <span class="stamp-ink-ring" aria-hidden="true"></span>
           <span class="stamp-seal-box">
+            <span class="stamp-ink-ring" aria-hidden="true"></span>
             
 <svg class="tianyi-seal-svg" width="72" height="72" viewBox="0 0 88 88" fill="none" aria-hidden="true">
   <rect x="6" y="6" width="76" height="76" rx="10" stroke="currentColor" stroke-width="2.4" stroke-dasharray="62 4 48 3"/>
@@ -310,7 +332,13 @@
     <p></p>
   </dialog>
 
+  <!-- Minimalist Scroll-Progress Back-to-Top Capsule (Appears only after scrolling deep) -->
+  <button type="button" class="float-top-pill magnetic-el" data-magnet="0.24" id="float-top-pill" aria-label="回到顶部">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>
+    <span id="float-top-pct">0%</span>
+  </button>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261223d" defer></script>
+  <script src="/js/lumina.js?v=20261224a" defer></script>
 </body>
 </html>

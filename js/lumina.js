@@ -194,20 +194,20 @@
     wakeFx();
   };
 
-  const spawnClickBurst = (x, y, big = false) => {
+  const spawnClickBurst = (x, y, big = false, isTouch = false) => {
     if (!fxCtx || reducedMotion.matches) return;
     shockwaves.push({
       x, y,
       rStart: 4,
-      rEnd: big ? 84 : 46,
+      rEnd: big ? 80 : (isTouch ? 32 : 46),
       age: 0,
-      maxAge: big ? 38 : 26
+      maxAge: big ? 36 : (isTouch ? 20 : 26)
     });
 
-    const count = big ? 18 : 12;
+    const count = big ? 16 : (isTouch ? 7 : 12);
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.32;
-      const speed = (big ? 2.6 : 1.8) + Math.random() * (big ? 3.8 : 2.6);
+      const speed = (big ? 2.5 : (isTouch ? 1.5 : 1.8)) + Math.random() * (big ? 3.5 : 2.4);
       const kind = i % 5 === 0 ? 'note' : i % 2 === 0 ? 'snow' : 'star';
       particles.push({
         kind,
@@ -217,56 +217,72 @@
         vy: Math.sin(angle) * speed - (kind === 'note' ? 0.8 : 0.2),
         drag: 0.90,
         gravity: kind === 'note' ? -0.02 : 0.035,
-        size: kind === 'note' ? 14 : (4.4 + Math.random() * 3.2),
+        size: kind === 'note' ? 13.5 : (4.2 + Math.random() * 2.8),
         rot: Math.random() * Math.PI,
         spin: (Math.random() - 0.5) * 0.14,
         color: fxPalette[i % fxPalette.length],
         age: 0,
-        maxAge: 32 + Math.floor(Math.random() * 16),
+        maxAge: (isTouch ? 24 : 32) + Math.floor(Math.random() * 14),
         grow: true
       });
     }
     wakeFx();
   };
 
-  // Global Pointer Click Burst Hook
+  // Global Pointer Click Burst Hook (Lighter on Mobile Touch)
   addEventListener('pointerdown', e => {
     if (reducedMotion.matches) return;
-    spawnClickBurst(e.clientX, e.clientY, false);
+    spawnClickBurst(e.clientX, e.clientY, false, e.pointerType === 'touch');
   }, { passive: true });
 
-  // ── 2. Zero-Blur Veil Clarity Engine ──
+  // ── 2. Zero-Blur Veil Clarity & Typography Preference Engine ──
   const veilPresets = [
-    { mode: 'airy', name: '柔纱透景（高清均衡）' },
-    { mode: 'clear', name: '清透原画（高透背景）' },
-    { mode: 'paper', name: '纸感阅读（沉浸阅读）' }
+    { mode: 'airy', short: '柔纱', name: '柔纱透景（高清均衡）' },
+    { mode: 'clear', short: '清透', name: '清透原画（高透背景）' },
+    { mode: 'paper', short: '纸感', name: '纸感阅读（沉浸阅读）' }
   ];
+
+  const syncMobilePrefLabels = () => {
+    const fMode = document.documentElement.dataset.font || 'wenkai';
+    const vMode = document.documentElement.dataset.veil || 'airy';
+    const fEl = $('#mobile-font-label');
+    const vEl = $('#mobile-veil-label');
+    if (fEl) fEl.textContent = fMode === 'misans' ? '字体 · MiSans' : '字体 · 霞鹜文楷';
+    if (vEl) vEl.textContent = `透景 · ${veilPresets.find(v => v.mode === vMode)?.short || '柔纱'}`;
+  };
 
   let syncVeilPickerUI = () => {};
   const applyVeil = (veilMode, announce = false) => {
     document.documentElement.dataset.veil = veilMode;
     try { localStorage.setItem('lumina-veil-v5', veilMode); } catch {}
     syncVeilPickerUI();
+    syncMobilePrefLabels();
     if (announce) {
       const label = veilPresets.find(v => v.mode === veilMode)?.name || veilMode;
       toast(`背景透景 // ${label}`);
     }
   };
 
-  $('#veil-cycle-btn')?.addEventListener('click', () => {
+  const cycleVeil = () => {
     const curr = document.documentElement.dataset.veil || 'airy';
     const idx = veilPresets.findIndex(v => v.mode === curr);
     const next = veilPresets[(idx + 1) % veilPresets.length];
     applyVeil(next.mode, true);
-  });
+  };
 
-  // One-Click Aesthetic Typography Toggle ("文楷雅韵" vs "兰亭清黑")
-  $('#font-cycle-btn')?.addEventListener('click', () => {
+  const cycleFont = () => {
     const next = document.documentElement.dataset.font === 'misans' ? 'wenkai' : 'misans';
     document.documentElement.dataset.font = next;
     try { localStorage.setItem('lumina-font-v1', next); } catch {}
+    syncMobilePrefLabels();
     toast(next === 'wenkai' ? '字体 // 霞鹜文楷 · 清雅混排' : '字体 // MiSans · 现代高清');
-  });
+  };
+
+  $('#veil-cycle-btn')?.addEventListener('click', cycleVeil);
+  $('#font-cycle-btn')?.addEventListener('click', cycleFont);
+  $('[data-mobile-veil]')?.addEventListener('click', cycleVeil);
+  $('[data-mobile-font]')?.addEventListener('click', cycleFont);
+  syncMobilePrefLabels();
 
   // ── 3. Persistent Melody, Crystal Pentatonic "羽" Chime & Tianyi Stamp Registry ──
   let chimeCtx = null;
@@ -614,15 +630,28 @@
   });
 
   const menuToggleBtn = $('.menu-toggle'), mobileNav = $('.mobile-nav');
+  const closeMobileNav = () => {
+    if (mobileNav && !mobileNav.hidden) {
+      mobileNav.hidden = true;
+      menuToggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+  };
   menuToggleBtn?.addEventListener('click', () => {
     const open = menuToggleBtn.getAttribute('aria-expanded') !== 'true';
     menuToggleBtn.setAttribute('aria-expanded', String(open));
     if (mobileNav) mobileNav.hidden = !open;
   });
+  document.addEventListener('pointerdown', e => {
+    if (mobileNav && !mobileNav.hidden && !e.target.closest?.('.mag-header')) closeMobileNav();
+  }, { passive: true });
+
+  $('#float-top-pill')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
 
   const searchDialog = $('.search-dialog'), searchInput = $('#search-input'), results = $('#search-results');
   const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let searchData = null, searchReq = null;
+  let searchData = null, searchReq = null, activeSearchIdx = 0;
 
   const highlight = (text, query) => {
     if (!query) return escapeHTML(text);
@@ -633,6 +662,26 @@
       cur = idx + query.length;
     }
     return out + escapeHTML(text.slice(cur));
+  };
+
+  const makeSnippet = (post, firstWord) => {
+    const base = (post.text || post.description || '').trim();
+    if (!base) return post.locked ? '受口令保护的私密笔记' : '';
+    if (!firstWord) return escapeHTML(base.slice(0, 56)) + (base.length > 56 ? '…' : '');
+    const pos = base.toLocaleLowerCase().indexOf(firstWord);
+    if (pos === -1) return escapeHTML(base.slice(0, 56)) + (base.length > 56 ? '…' : '');
+    const start = Math.max(0, pos - 20);
+    const slice = (start > 0 ? '…' : '') + base.slice(start, start + 62) + (start + 62 < base.length ? '…' : '');
+    return highlight(slice, firstWord);
+  };
+
+  const syncSearchActive = () => {
+    const items = $$('.search-result', results);
+    items.forEach((el, idx) => {
+      const on = idx === activeSearchIdx;
+      el.classList.toggle('is-active', on);
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
   };
 
   const renderSearch = () => {
@@ -648,15 +697,29 @@
     }).filter(x => !words.length || x.score).sort((a, b) => b.score - a.score).slice(0, 16);
 
     results.replaceChildren();
+    activeSearchIdx = 0;
     if (!found.length) {
       results.innerHTML = '<p class="search-empty">NO MATCH // 未找到对应篇章</p>';
       return;
     }
-    found.forEach(({ post }) => {
+    found.forEach(({ post }, idx) => {
       const a = document.createElement('a');
-      a.className = 'search-result';
+      a.className = 'search-result' + (idx === 0 ? ' is-active' : '');
       a.href = post.url;
-      a.innerHTML = `<h3>${highlight(post.title, query)}</h3><small>${escapeHTML(post.date.replace(/-/g, '.'))}</small>`;
+      const snippet = makeSnippet(post, words[0] || '');
+      a.innerHTML = `
+        <div class="search-result-top">
+          <h3>${highlight(post.title, words[0] || query)}</h3>
+          <span class="search-result-meta">
+            <span class="search-result-kind">${escapeHTML(post.kind || '篇章')}</span>
+            <small>${escapeHTML(post.date.replace(/-/g, '.'))}</small>
+          </span>
+        </div>
+        ${snippet ? `<div class="search-result-snippet">${snippet}</div>` : ''}`;
+      a.addEventListener('pointerenter', () => {
+        activeSearchIdx = idx;
+        syncSearchActive();
+      });
       a.addEventListener('click', () => searchDialog.close());
       results.append(a);
     });
@@ -680,9 +743,19 @@
   $('.search-close')?.addEventListener('click', () => searchDialog.close());
   searchInput?.addEventListener('input', renderSearch);
   searchInput?.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && $('.search-result', results)) {
+    const items = $$('.search-result', results);
+    if (!items.length) return;
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
-      $('.search-result', results).click();
+      activeSearchIdx = (activeSearchIdx + 1) % items.length;
+      syncSearchActive();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeSearchIdx = (activeSearchIdx - 1 + items.length) % items.length;
+      syncSearchActive();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      (items[activeSearchIdx] || items[0])?.click();
     }
   });
   searchDialog?.addEventListener('click', e => {
@@ -692,7 +765,8 @@
     }
   });
 
-  document.addEventListener('keydown', e => {
+    document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMobileNav();
     if ((e.metaKey || e.ctrlKey) && e.key.toLocaleLowerCase() === 'k') {
       e.preventDefault();
       openSearch();
@@ -965,6 +1039,12 @@
         lockedYm = '';
         syncChronicleFilter();
       });
+
+      // On narrow mobile screens, reveal the latest timeline keys (right end) immediately
+      const chronicleStaff = $('#chronicle-staff', chronicleCard);
+      if (chronicleStaff && innerWidth <= 760) {
+        requestAnimationFrame(() => { chronicleStaff.scrollLeft = chronicleStaff.scrollWidth; });
+      }
     }
 
     if (dirSheet && blade) {
@@ -1121,16 +1201,36 @@
       });
     }
 
-    // Global Scroll Parallax + Continuous Chapter Spy
+    // Global Scroll Parallax, Floating Top Capsule & Continuous Chapter Spy
     const sections = $$('[data-section]', viewport);
     const article = $('.reader-sheet .article-body', viewport);
-    const headings = article ? $$('h1[id],h2[id],h3[id]', article) : [];
+    if (article) {
+      const postTitle = (article.dataset.postTitle || '').trim();
+      const firstH1 = $('h1', article);
+      if (firstH1 && firstH1 === article.firstElementChild) {
+        const h1Text = firstH1.textContent.trim();
+        if (h1Text && postTitle.startsWith(h1Text)) firstH1.classList.add('is-dup-h1');
+      }
+      $$('#mobile-toc a', viewport).forEach(a => {
+        a.addEventListener('click', () => {
+          const det = $('#mobile-toc', viewport);
+          if (det) det.open = false;
+        });
+      });
+    }
+    const headings = article ? $$('h1[id]:not(.is-dup-h1),h2[id],h3[id]', article) : [];
+    const floatTopPill = $('#float-top-pill');
+    const floatTopPct = $('#float-top-pct');
 
     let scrollTick = false;
     const onScrollUpdate = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       const ratio = Math.max(0, Math.min(1, scrollY / maxScroll));
       document.documentElement.style.setProperty('--scroll-p', ratio.toFixed(4));
+      if (floatTopPill) {
+        floatTopPill.classList.toggle('is-visible', scrollY > 420);
+        if (floatTopPct) floatTopPct.textContent = `${Math.round(ratio * 100)}%`;
+      }
 
       if (sections.length) {
         let activeId = sections[0].dataset.section;
@@ -1145,12 +1245,15 @@
             changed = true;
           }
         });
+        $$('.mobile-nav-chapters a[data-chapter]').forEach(a => {
+          a.classList.toggle('is-active', a.dataset.chapter === activeId);
+        });
         $$('#scroll-rail a[data-rail]').forEach(a => {
           a.classList.toggle('active', a.dataset.rail === activeId);
         });
         if (changed) syncHeaderPill(false);
       } else {
-        $$('#mag-nav a[data-chapter]').forEach(a => {
+        $$('#mag-nav a[data-chapter], .mobile-nav-chapters a[data-chapter]').forEach(a => {
           a.classList.toggle('is-active', a.dataset.chapter === 'sec-articles');
         });
         syncHeaderPill(false);

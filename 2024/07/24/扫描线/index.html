@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-theme="light" data-veil="airy">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>扫描线 · Nozie</title>
   <meta name="description" content="扫描线算法">
@@ -37,7 +37,7 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261223d">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261224a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
@@ -86,10 +86,10 @@
           <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <button type="button" class="mag-icon-btn font-cycle-btn magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
+        <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
         <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
@@ -102,12 +102,22 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" aria-label="手机导航" hidden>
-      <a href="/#sec-cover" data-chapter="sec-cover">00 卷首</a>
-      <a href="/#sec-articles" data-chapter="sec-articles">01 篇章</a>
-      <a href="/#sec-index" data-chapter="sec-index">02 索引</a>
-      <a href="/#sec-shelf" data-chapter="sec-shelf">03 拾光</a>
-      <a href="/#sec-about" data-chapter="sec-about">04 关于</a>
+    <nav class="mobile-nav" aria-label="手机导航与偏好" hidden>
+      <div class="mobile-nav-chapters">
+        <a href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
+        <a href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
+        <a href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
+        <a href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
+        <a href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
+      </div>
+      <div class="mobile-nav-prefs">
+        <button type="button" class="mobile-pref-btn" data-mobile-font>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> <span id="mobile-font-label">字体 · 霞鹜文楷</span>
+        </button>
+        <button type="button" class="mobile-pref-btn" data-mobile-veil>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg> <span id="mobile-veil-label">透景 · 柔纱</span>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -153,7 +163,19 @@
         
       </header>
 
-      <div class="article-body"><p>from OI-WIKI</p>
+      
+      <details class="mobile-toc" id="mobile-toc">
+        <summary>
+          <span>INDEX // 章节导览</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <nav class="mobile-toc-body" aria-label="章节导览">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A2%98%E6%84%8F"><span class="toc-text">题意</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%BF%87%E7%A8%8B"><span class="toc-text">过程</span></a></li></ol>
+        </nav>
+      </details>
+      
+
+      <div class="article-body" data-post-title="扫描线"><p>from OI-WIKI</p>
 <h1 id="题意"><a href="#题意" class="headerlink" title="题意"></a>题意</h1><p>在二维坐标系上，给出多个矩形的左下以及右上坐标，求出所有矩形构成的图形的面积。</p>
 <h1 id="过程"><a href="#过程" class="headerlink" title="过程"></a>过程</h1><p>现在假设我们有一根线，从下往上开始扫描：<br><del>(图片)</del></p>
 <ol>
@@ -176,8 +198,8 @@
                 data-magnet="0.28"
                 data-stamp-key="/2024/07/24/%E6%89%AB%E6%8F%8F%E7%BA%BF/"
                 aria-pressed="false">
-          <span class="stamp-ink-ring" aria-hidden="true"></span>
           <span class="stamp-seal-box">
+            <span class="stamp-ink-ring" aria-hidden="true"></span>
             
 <svg class="tianyi-seal-svg" width="72" height="72" viewBox="0 0 88 88" fill="none" aria-hidden="true">
   <rect x="6" y="6" width="76" height="76" rx="10" stroke="currentColor" stroke-width="2.4" stroke-dasharray="62 4 48 3"/>
@@ -256,7 +278,13 @@
     <p></p>
   </dialog>
 
+  <!-- Minimalist Scroll-Progress Back-to-Top Capsule (Appears only after scrolling deep) -->
+  <button type="button" class="float-top-pill magnetic-el" data-magnet="0.24" id="float-top-pill" aria-label="回到顶部">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>
+    <span id="float-top-pct">0%</span>
+  </button>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261223d" defer></script>
+  <script src="/js/lumina.js?v=20261224a" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <html lang="zh-CN" data-theme="light" data-veil="airy">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>U-Net 学习笔记：从线段分割开始 · Nozie</title>
   <meta name="description" content="从线段分割出发，整理卷积、池化、跳跃连接和模型训练的基础理解。">
@@ -37,7 +37,7 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261223d">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261224a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
@@ -86,10 +86,10 @@
           <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <button type="button" class="mag-icon-btn font-cycle-btn magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
+        <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
         <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
@@ -102,12 +102,22 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" aria-label="手机导航" hidden>
-      <a href="/#sec-cover" data-chapter="sec-cover">00 卷首</a>
-      <a href="/#sec-articles" data-chapter="sec-articles">01 篇章</a>
-      <a href="/#sec-index" data-chapter="sec-index">02 索引</a>
-      <a href="/#sec-shelf" data-chapter="sec-shelf">03 拾光</a>
-      <a href="/#sec-about" data-chapter="sec-about">04 关于</a>
+    <nav class="mobile-nav" aria-label="手机导航与偏好" hidden>
+      <div class="mobile-nav-chapters">
+        <a href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
+        <a href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
+        <a href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
+        <a href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
+        <a href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
+      </div>
+      <div class="mobile-nav-prefs">
+        <button type="button" class="mobile-pref-btn" data-mobile-font>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg> <span id="mobile-font-label">字体 · 霞鹜文楷</span>
+        </button>
+        <button type="button" class="mobile-pref-btn" data-mobile-veil>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg> <span id="mobile-veil-label">透景 · 柔纱</span>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -157,7 +167,19 @@
         
       </header>
 
-      <div class="article-body"><h1 id="U-Net-学习笔记"><a href="#U-Net-学习笔记" class="headerlink" title="U-Net 学习笔记"></a>U-Net 学习笔记</h1><h2 id="1-我想用-U-Net-做什么"><a href="#1-我想用-U-Net-做什么" class="headerlink" title="1. 我想用 U-Net 做什么"></a>1. 我想用 U-Net 做什么</h2><p>我想用 U-Net 处理条纹图像，让线段更清楚，并标出线段的位置。最后希望得到一张黑白图：白色是线段，黑色是背景。这张图叫二值掩膜。</p>
+      
+      <details class="mobile-toc" id="mobile-toc">
+        <summary>
+          <span>INDEX // 章节导览</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <nav class="mobile-toc-body" aria-label="章节导览">
+          <ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#U-Net-%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0"><span class="toc-text">U-Net 学习笔记</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%88%91%E6%83%B3%E7%94%A8-U-Net-%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-text">1. 我想用 U-Net 做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%9B%BE%E5%83%8F%E6%80%8E%E4%B9%88%E8%BF%9B%E5%85%A5%E6%A8%A1%E5%9E%8B"><span class="toc-text">2. 图像怎么进入模型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%8D%B7%E7%A7%AF%E3%80%81%E6%BF%80%E6%B4%BB%E5%92%8C%E6%B1%A0%E5%8C%96"><span class="toc-text">3. 卷积、激活和池化</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-U-Net-%E7%9A%84%E8%BF%87%E7%A8%8B%E5%92%8C%E8%BF%9E%E6%8E%A5"><span class="toc-text">4. U-Net 的过程和连接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%89%8D%E5%90%91%E4%BC%A0%E6%92%AD%E3%80%81%E6%8D%9F%E5%A4%B1%E5%92%8C%E5%8F%8D%E5%90%91%E4%BC%A0%E6%92%AD"><span class="toc-text">5. 前向传播、损失和反向传播</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%89%B9%E6%AC%A1%E5%92%8C%E8%AE%AD%E7%BB%83%E8%BD%AE%E6%AC%A1"><span class="toc-text">6. 批次和训练轮次</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E8%BF%87%E6%8B%9F%E5%90%88%E5%92%8C%E6%95%B0%E6%8D%AE%E5%88%92%E5%88%86"><span class="toc-text">7. 过拟合和数据划分</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E6%88%91%E5%85%B3%E5%BF%83%E7%9A%84%E5%88%86%E5%89%B2%E7%BB%93%E6%9E%9C"><span class="toc-text">8. 我关心的分割结果</span></a></li></ol></li></ol>
+        </nav>
+      </details>
+      
+
+      <div class="article-body" data-post-title="U-Net 学习笔记：从线段分割开始"><h1 id="U-Net-学习笔记"><a href="#U-Net-学习笔记" class="headerlink" title="U-Net 学习笔记"></a>U-Net 学习笔记</h1><h2 id="1-我想用-U-Net-做什么"><a href="#1-我想用-U-Net-做什么" class="headerlink" title="1. 我想用 U-Net 做什么"></a>1. 我想用 U-Net 做什么</h2><p>我想用 U-Net 处理条纹图像，让线段更清楚，并标出线段的位置。最后希望得到一张黑白图：白色是线段，黑色是背景。这张图叫二值掩膜。</p>
 <p>增强图像和标出线段可以分两步做，也可以设计同时完成两个任务的模型。如果只需要黑白分割图，也可以直接训练模型从原图预测分割结果；这不一定会另外输出一张增强后的图。</p>
 <p>我认为漏掉线段和把背景误认为线段都很重要，尤其要注意不要把背景误认为线段。</p>
 <h2 id="2-图像怎么进入模型"><a href="#2-图像怎么进入模型" class="headerlink" title="2. 图像怎么进入模型"></a>2. 图像怎么进入模型</h2><p>灰度图通常有 1 个通道，记录每个像素的亮度。在 PyTorch 常用的排列方式中，一张高、宽都是 256 的灰度图形状是 <code>(1, 256, 256)</code>，分别表示通道、高、宽。一次输入 4 张，形状就是 <code>(4, 1, 256, 256)</code>，最前面是批次大小。</p>
@@ -205,8 +227,8 @@
                 data-magnet="0.28"
                 data-stamp-key="/2026/11/02/unet-learning-notes/"
                 aria-pressed="false">
-          <span class="stamp-ink-ring" aria-hidden="true"></span>
           <span class="stamp-seal-box">
+            <span class="stamp-ink-ring" aria-hidden="true"></span>
             
 <svg class="tianyi-seal-svg" width="72" height="72" viewBox="0 0 88 88" fill="none" aria-hidden="true">
   <rect x="6" y="6" width="76" height="76" rx="10" stroke="currentColor" stroke-width="2.4" stroke-dasharray="62 4 48 3"/>
@@ -280,7 +302,13 @@
     <p></p>
   </dialog>
 
+  <!-- Minimalist Scroll-Progress Back-to-Top Capsule (Appears only after scrolling deep) -->
+  <button type="button" class="float-top-pill magnetic-el" data-magnet="0.24" id="float-top-pill" aria-label="回到顶部">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>
+    <span id="float-top-pct">0%</span>
+  </button>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261223d" defer></script>
+  <script src="/js/lumina.js?v=20261224a" defer></script>
 </body>
 </html>
