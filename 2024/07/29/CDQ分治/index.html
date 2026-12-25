@@ -37,7 +37,7 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261224a">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261225b">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class="is-post " data-root="/">
@@ -89,7 +89,7 @@
         <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景透景度（清透 / 柔纱 / 纸感 · Shift+点击纯享原画）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
         <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
@@ -142,7 +142,7 @@
   </div>
 
   <div class="reader-grid ">
-    <article class="reader-sheet">
+    <article class="reader-sheet porcelain-rim">
       <header class="reader-head">
         <div class="reader-meta">
           <time datetime="2024-07-29T11:05:28.000Z">2024.07.29</time>
@@ -239,16 +239,22 @@
 </main>
   </div>
 
-  <!-- Search Dialog -->
-  <dialog class="search-dialog" aria-label="检索">
+  <!-- Search & Studio Command Palette (Ctrl+K) -->
+  <dialog class="search-dialog" aria-label="检索与快捷指令">
     <div class="search-top">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-      <input id="search-input" type="search" placeholder="检索标题、标签、算法或正文…" autocomplete="off">
+      <input id="search-input" type="search" placeholder="检索标题、标签、正文，或输入 / 唤起快捷指令…" autocomplete="off">
       <button type="button" class="mag-icon-btn search-close magnetic-el" data-magnet="0.2" aria-label="关闭"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="search-content">
       <div id="search-results" aria-live="polite"></div>
     </div>
+    <footer class="search-foot" aria-hidden="true">
+      <span><kbd>↑↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开 / 执行</span>
+      <span><kbd>/</kbd> 快捷指令</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+    </footer>
   </dialog>
 
   <!-- Image Lightbox -->
@@ -264,7 +270,11 @@
     <span id="float-top-pct">0%</span>
   </button>
 
+  <button type="button" class="curtain-exit-pill" id="curtain-exit-pill" hidden>
+    ✦ 退出纯享原画 · ESC
+  </button>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261224a" defer></script>
+  <script src="/js/lumina.js?v=20261225b" defer></script>
 </body>
 </html>

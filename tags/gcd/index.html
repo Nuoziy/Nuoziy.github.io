@@ -37,7 +37,7 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261224a">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261225b">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" " data-root="/">
@@ -89,7 +89,7 @@
         <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景清晰透景度（清透 / 柔纱 / 纸感）">
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景透景度（清透 / 柔纱 / 纸感 · Shift+点击纯享原画）">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
         <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
@@ -141,7 +141,7 @@
       <span class="reader-code">1 ENTRIES</span>
     </div>
 
-    <header class="spread-head">
+    <header class="spread-head reveal-up">
       <span class="spread-num">01</span>
       <div class="spread-title-box">
         <h1>#gcd</h1>
@@ -153,14 +153,14 @@
     <div class="article-stream">
       
         
-        <article class="stream-card tilt-card">
+        <article class="stream-card porcelain-rim tilt-card reveal-up is-lead-spread" data-kind="算法笔记" data-post-url="/2024/07/24/shulun/">
           <div class="stream-top-bar">
             <div class="stream-top-left">
               <span class="stream-serial">01</span>
               <span class="stream-cat">算法笔记</span>
               <time datetime="2024-07-24T12:17:06.000Z">2024.07.24</time>
               <span class="stream-dot">·</span>
-              <span class="stream-words">2,403 字 / 5 MIN</span>
+              <span class="stream-words">2,404 字 / 5 MIN</span>
             </div>
             <div class="stream-tags">
               
@@ -176,34 +176,34 @@
           </div>
           <h3 class="stream-title"><a href="/2024/07/24/shulun/">欧几里得算法, 中国剩余定理</a></h3>
           <div class="stream-body-grid has-side">
-            <div class="stream-prose"><p>欧几里得算法依赖于一个朴素的公式:</p><p><div class="katex-copyable katex-block-wrap" data-tex="gcd(a, b) &#x3D; gcd(b, a \% b)" title="点击复制 LaTeX 公式"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>a</mi><mi mathvariant="normal">%</mi><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">gcd(a, b) = gcd(b, a \% b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord">%</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></div></p><p>如果 <span class="katex-copyable" data-tex="a, b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> , 那么 <span class="katex-copyable" data-tex="a, a mod b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>a</mi><mi>m</mi><mi>o</mi><mi>d</mi><mi>b</mi></mrow><annotation encoding="application/x-tex">a, a mod b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">am</span><span class="mord mathnormal">o</span><span class="mord mathnormal">d</span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数也为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> . 易于理解的, <span class="katex-copyable" data-tex="gcd(a, b) \times lcm(a, b) &#x3D; a \times b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>×</mo><mi>l</mi><mi>c</mi><mi>m</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>×</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">gcd(a, b) \times lcm(a, b) = a \times b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">c</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> . C++的代码实现:</p></div>
+            <div class="stream-prose"><p>欧几里得算法依赖于一个朴素的公式:</p><p><div class="katex-copyable katex-block-wrap" data-tex="gcd(a, b) &#x3D; gcd(b, a \% b)" title="点击复制 LaTeX 公式"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>a</mi><mi mathvariant="normal">%</mi><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">gcd(a, b) = gcd(b, a \% b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord">%</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></div></p><p>如果 <span class="katex-copyable" data-tex="a, b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> , 那么 <span class="katex-copyable" data-tex="a, a \bmod b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>a</mi><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>b</mi></mrow><annotation encoding="application/x-tex">a, a \bmod b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> 的最大公约数也为 <span class="katex-copyable" data-tex="c" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span> . 易于理解的, <span class="katex-copyable" data-tex="gcd(a, b) \times lcm(a, b) &#x3D; a \times b" title="点击复制 LaTeX 公式"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>×</mo><mi>l</mi><mi>c</mi><mi>m</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo>×</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">gcd(a, b) \times lcm(a, b) = a \times b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="mord mathnormal">c</span><span class="mord mathnormal">m</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> . C++的代码实现:</p></div>
             
-            <aside class="stream-margin">
+            <aside class="stream-margin" aria-label="章节脉络与切片">
               
               <div class="margin-outline">
                 <span class="margin-label">OUTLINE // 章节脉络</span>
                 <ol>
                   
                     <li>
-                      <a href="/2024/07/24/shulun/#%E5%85%B3%E4%BA%8Egcd-%E6%9C%80%E5%A4%A7%E5%85%AC%E7%BA%A6%E6%95%B0-%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
+                      <a class="magnetic-el" data-magnet="0.12" href="/2024/07/24/shulun/#%E5%85%B3%E4%BA%8Egcd-%E6%9C%80%E5%A4%A7%E5%85%AC%E7%BA%A6%E6%95%B0-%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
                         <em>§1</em><span>关于gcd(最大公约数)的欧几里得算法</span>
                       </a>
                     </li>
                   
                     <li>
-                      <a href="/2024/07/24/shulun/#%E6%9C%B4%E7%B4%A0%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
+                      <a class="magnetic-el" data-magnet="0.12" href="/2024/07/24/shulun/#%E6%9C%B4%E7%B4%A0%E7%9A%84%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
                         <em>§2</em><span>朴素的欧几里得算法</span>
                       </a>
                     </li>
                   
                     <li>
-                      <a href="/2024/07/24/shulun/#exgcd-%E6%8B%93%E5%B1%95%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
+                      <a class="magnetic-el" data-magnet="0.12" href="/2024/07/24/shulun/#exgcd-%E6%8B%93%E5%B1%95%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E7%AE%97%E6%B3%95">
                         <em>§3</em><span>exgcd(拓展欧几里得算法)</span>
                       </a>
                     </li>
                   
                     <li>
-                      <a href="/2024/07/24/shulun/#exgcd%E6%98%AF%E5%B9%B2%E4%BB%80%E4%B9%88%E7%9A%84">
+                      <a class="magnetic-el" data-magnet="0.12" href="/2024/07/24/shulun/#exgcd%E6%98%AF%E5%B9%B2%E4%BB%80%E4%B9%88%E7%9A%84">
                         <em>§4</em><span>exgcd是干什么的</span>
                       </a>
                     </li>
@@ -211,11 +211,24 @@
                 </ol>
               </div>
               
+              
+              <div class="margin-specimen is-math">
+                <span class="margin-label">FORMULA // 核心公式</span>
+                
+                  <div class="specimen-math katex-copyable" data-tex="gcd(a, b) &amp;#x3D; gcd(b, a \% b)" title="点击复制公式"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>a</mi><mi mathvariant="normal">%</mi><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">gcd(a, b) = gcd(b, a \% b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="mord mathnormal">c</span><span class="mord mathnormal">d</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mord">%</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></div>
+                
+              </div>
+              
             </aside>
             
           </div>
           <footer class="stream-foot">
-            <span></span>
+            <div class="stream-foot-left">
+              <button type="button" class="mini-stamp-btn magnetic-el" data-magnet="0.22" data-stamp-key="/2024/07/24/shulun/" aria-pressed="false" title="盖下天依羽字水色共鸣印">
+                <i class="mini-stamp-diamond"></i>
+                <span class="mini-stamp-text">钤羽印</span>
+              </button>
+            </div>
             <a class="stream-read-btn magnetic-el" data-magnet="0.22" href="/2024/07/24/shulun/">
               进入全文阅读 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
             </a>
@@ -230,16 +243,22 @@
 </main>
   </div>
 
-  <!-- Search Dialog -->
-  <dialog class="search-dialog" aria-label="检索">
+  <!-- Search & Studio Command Palette (Ctrl+K) -->
+  <dialog class="search-dialog" aria-label="检索与快捷指令">
     <div class="search-top">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
-      <input id="search-input" type="search" placeholder="检索标题、标签、算法或正文…" autocomplete="off">
+      <input id="search-input" type="search" placeholder="检索标题、标签、正文，或输入 / 唤起快捷指令…" autocomplete="off">
       <button type="button" class="mag-icon-btn search-close magnetic-el" data-magnet="0.2" aria-label="关闭"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <div class="search-content">
       <div id="search-results" aria-live="polite"></div>
     </div>
+    <footer class="search-foot" aria-hidden="true">
+      <span><kbd>↑↓</kbd> 选择</span>
+      <span><kbd>↵</kbd> 打开 / 执行</span>
+      <span><kbd>/</kbd> 快捷指令</span>
+      <span><kbd>ESC</kbd> 关闭</span>
+    </footer>
   </dialog>
 
   <!-- Image Lightbox -->
@@ -255,7 +274,11 @@
     <span id="float-top-pct">0%</span>
   </button>
 
+  <button type="button" class="curtain-exit-pill" id="curtain-exit-pill" hidden>
+    ✦ 退出纯享原画 · ESC
+  </button>
+
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261224a" defer></script>
+  <script src="/js/lumina.js?v=20261225b" defer></script>
 </body>
 </html>

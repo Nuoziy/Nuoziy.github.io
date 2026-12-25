@@ -278,35 +278,84 @@
     toast(next === 'wenkai' ? '字体 // 霞鹜文楷 · 清雅混排' : '字体 // MiSans · 现代高清');
   };
 
-  $('#veil-cycle-btn')?.addEventListener('click', cycleVeil);
+  $('#veil-cycle-btn')?.addEventListener('click', e => {
+    if (e.shiftKey) {
+      toggleCurtainPeek(true);
+      return;
+    }
+    cycleVeil();
+  });
   $('#font-cycle-btn')?.addEventListener('click', cycleFont);
   $('[data-mobile-veil]')?.addEventListener('click', cycleVeil);
   $('[data-mobile-font]')?.addEventListener('click', cycleFont);
   syncMobilePrefLabels();
 
-  // ── 3. Persistent Melody, Crystal Pentatonic "羽" Chime & Tianyi Stamp Registry ──
+  // Pure 2K Backstage Curtain-Peek Mode (Unobstructed winter.webp Appreciation)
+  const curtainExitPill = $('#curtain-exit-pill');
+  const toggleCurtainPeek = force => {
+    const next = typeof force === 'boolean' ? force : !document.documentElement.classList.contains('is-curtain-peek');
+    document.documentElement.classList.toggle('is-curtain-peek', next);
+    if (curtainExitPill) curtainExitPill.hidden = !next;
+    if (next) $('.toast')?.classList.remove('visible');
+  };
+  curtainExitPill?.addEventListener('click', () => toggleCurtainPeek(false));
+
+  // ── 3. Persistent Melody, Live Web Audio FFT Spectrum & Pentatonic Crystal Harmonics ──
+  const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
   let chimeCtx = null;
+  const ensureAudioCtx = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    chimeCtx ||= new AC();
+    if (chimeCtx.state === 'suspended') chimeCtx.resume();
+    return chimeCtx;
+  };
+
   const playYuChime = () => {
     if (reducedMotion.matches) return;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      chimeCtx ||= new AC();
-      if (chimeCtx.state === 'suspended') chimeCtx.resume();
-      const now = chimeCtx.currentTime;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
       // Pentatonic "羽" (A5 = 880Hz) + harmonic fifth (E6 = 1318.5Hz) + ice octave (A6 = 1760Hz)
       [[880, 0.055, 0.85], [1318.5, 0.032, 0.65], [1760, 0.018, 0.45]].forEach(([freq, gainPeak, dur], i) => {
-        const osc = chimeCtx.createOscillator();
-        const gain = chimeCtx.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = i === 0 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now + i * 0.035);
         gain.gain.setValueAtTime(0.0001, now + i * 0.035);
         gain.gain.exponentialRampToValueAtTime(gainPeak, now + i * 0.035 + 0.018);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.035 + dur);
         osc.connect(gain);
-        gain.connect(chimeCtx.destination);
+        gain.connect(ctx.destination);
         osc.start(now + i * 0.035);
         osc.stop(now + i * 0.035 + dur + 0.04);
+      });
+    } catch {}
+  };
+
+  const playCrystalKeyNote = (noteIndex = 0, isPeak = false) => {
+    if (reducedMotion.matches) return;
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const baseHz = PENTATONIC_HZ[Math.abs(noteIndex) % PENTATONIC_HZ.length];
+      const tones = isPeak
+        ? [[baseHz, 0.038, 0.56], [baseHz * 1.5, 0.022, 0.44]]
+        : [[baseHz, 0.034, 0.46], [baseHz * 2, 0.011, 0.30]];
+      tones.forEach(([freq, peak, dur], i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(peak, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.03);
       });
     } catch {}
   };
@@ -320,6 +369,65 @@
   };
 
   const audio = $('#bgm-audio'), musicBtn = $('#music-toggle');
+  const eqBars = musicBtn ? $$('.music-eq i', musicBtn) : [];
+  let analyser = null, freqBins = null, mediaBound = false, fftRaf = 0, smoothEnergy = 0;
+
+  const stopLiveSpectrum = () => {
+    if (fftRaf) {
+      cancelAnimationFrame(fftRaf);
+      fftRaf = 0;
+    }
+    smoothEnergy = 0;
+    musicBtn?.classList.remove('has-live-fft');
+    document.documentElement.style.removeProperty('--beat-energy');
+  };
+
+  const stepLiveSpectrum = () => {
+    if (!analyser || !freqBins || !audio || audio.paused || document.hidden || reducedMotion.matches) {
+      stopLiveSpectrum();
+      return;
+    }
+    analyser.getByteFrequencyData(freqBins);
+    const bandRanges = [[1, 3], [3, 6], [6, 11], [11, 18]];
+    let energySum = 0;
+    bandRanges.forEach(([a, b], idx) => {
+      let sum = 0;
+      for (let k = a; k < b; k++) sum += freqBins[k] || 0;
+      const norm = sum / ((b - a) * 255);
+      energySum += norm;
+      const scale = Math.max(0.24, Math.min(1, 0.22 + norm * 0.92));
+      eqBars[idx]?.style.setProperty('--eq-v', scale.toFixed(3));
+    });
+    const rawEnergy = Math.min(1, energySum / 3.2);
+    smoothEnergy += (rawEnergy - smoothEnergy) * 0.25;
+    document.documentElement.style.setProperty('--beat-energy', smoothEnergy.toFixed(3));
+    fftRaf = requestAnimationFrame(stepLiveSpectrum);
+  };
+
+  const wakeLiveSpectrum = () => {
+    if (!audio || audio.paused || reducedMotion.matches || document.hidden) return;
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!mediaBound) {
+        const src = ctx.createMediaElementSource(audio);
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.78;
+        freqBins = new Uint8Array(analyser.frequencyBinCount);
+        src.connect(analyser);
+        analyser.connect(ctx.destination);
+        mediaBound = true;
+      }
+      if (analyser && !fftRaf) {
+        musicBtn?.classList.add('has-live-fft');
+        fftRaf = requestAnimationFrame(stepLiveSpectrum);
+      }
+    } catch {
+      stopLiveSpectrum();
+    }
+  };
+
   const syncMusicState = () => {
     const playing = Boolean(audio && !audio.paused);
     musicBtn?.classList.toggle('is-playing', playing);
@@ -327,7 +435,14 @@
     $('#hero-crest-btn')?.classList.toggle('is-resonating', playing);
     const label = $('#crest-state-label');
     if (label) label.textContent = playing ? 'RESONATING // #66CCFF' : 'CLICK · 奏响初雪旋律';
+    if (playing) wakeLiveSpectrum();
+    else stopLiveSpectrum();
   };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopLiveSpectrum();
+    else if (audio && !audio.paused) wakeLiveSpectrum();
+  });
 
   const toggleMelody = (originEvent = null) => {
     if (!audio) return;
@@ -576,6 +691,13 @@
       ringTX = lockX;
       ringTY = lockY;
 
+      const rimSurface = e.target.closest?.('.porcelain-rim');
+      if (rimSurface) {
+        const rr = rimSurface.getBoundingClientRect();
+        rimSurface.style.setProperty('--mx', `${Math.round(ptrX - rr.left)}px`);
+        rimSurface.style.setProperty('--my', `${Math.round(ptrY - rr.top)}px`);
+      }
+
       const card = e.target.closest?.('.tilt-card');
       if (activeTilt && activeTilt !== card) {
         activeTilt.style.removeProperty('--rx');
@@ -588,8 +710,6 @@
         const r = card.getBoundingClientRect();
         const px = Math.max(0, Math.min(1, (ptrX - r.left) / Math.max(1, r.width)));
         const py = Math.max(0, Math.min(1, (ptrY - r.top) / Math.max(1, r.height)));
-        card.style.setProperty('--mx', `${Math.round(px * r.width)}px`);
-        card.style.setProperty('--my', `${Math.round(py * r.height)}px`);
         tiltTRX = (0.5 - py) * 2.2;
         tiltTRY = (px - 0.5) * 2.2;
       } else {
@@ -684,25 +804,107 @@
     });
   };
 
-  const renderSearch = () => {
-    if (!searchData) return;
-    const query = searchInput.value.trim(), words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-    const found = searchData.map(post => {
+    const studioCommands = [
+      {
+        slash: '/bgm',
+        keys: 'bgm music audio 音乐 旋律 播放 暂停 天依',
+        title: () => (audio && !audio.paused ? '暂停初雪旋律' : '奏响初雪旋律 · #66CCFF'),
+        hint: 'AUDIO ♪',
+        run: () => toggleMelody()
+      },
+      {
+        slash: '/random',
+        keys: 'random roam 随机 漫游 手气 随便看看',
+        title: () => '随机漫游一篇公开笔记',
+        hint: 'ROAM ✦',
+        run: () => {
+          const pool = (searchData || []).filter(p => !p.locked);
+          if (pool.length) navigateTo(pool[Math.floor(Math.random() * pool.length)].url, true);
+        }
+      },
+      {
+        slash: '/theme',
+        keys: 'theme dark light 夜读 浅色 深色 夜间 模式',
+        title: () => (document.documentElement.dataset.theme === 'dark' ? '切换至浅色透景模式' : '切换至夜读模式'),
+        hint: 'THEME ◐',
+        run: () => $('.theme-toggle')?.click()
+      },
+      {
+        slash: '/font',
+        keys: 'font wenkai misans 字体 文楷 霞鹜',
+        title: () => (document.documentElement.dataset.font === 'misans' ? '切换字体为 霞鹜文楷 · 清雅混排' : '切换字体为 MiSans · 现代高清'),
+        hint: 'FONT Aa',
+        run: () => cycleFont()
+      },
+      {
+        slash: '/veil',
+        keys: 'veil clear airy paper 透景 背景 透明度 柔纱 纸感 清透',
+        title: () => '切换幕后壁纸透景度（清透 / 柔纱 / 纸感）',
+        hint: 'VEIL ◈',
+        run: () => cycleVeil()
+      },
+      {
+        slash: '/curtain',
+        keys: 'curtain wallpaper 纯享 原画 壁纸 幕后 初雪',
+        title: () => '进入纯享 2K 幕后原画视角（ESC 退出）',
+        hint: '2K ✦',
+        run: () => toggleCurtainPeek(true)
+      }
+    ];
+
+    const renderSearch = () => {
+    const rawQ = searchInput.value.trim();
+    const isSlash = rawQ.startsWith('/');
+    const cmdNeedle = (isSlash ? rawQ.slice(1) : rawQ).toLocaleLowerCase();
+
+    const matchedCmds = isSlash
+      ? studioCommands.filter(c => !cmdNeedle || c.slash.slice(1).includes(cmdNeedle) || c.keys.includes(cmdNeedle))
+      : (cmdNeedle.length >= 2 ? studioCommands.filter(c => c.slash.slice(1) === cmdNeedle || c.keys.split(' ').some(k => k.includes(cmdNeedle))).slice(0, 2) : []);
+
+    const query = isSlash ? '' : rawQ;
+    const words = query.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    const found = (!isSlash && searchData) ? searchData.map(post => {
       const title = post.title.toLocaleLowerCase(), tags = post.tags.join(' ').toLocaleLowerCase();
       const hay = (title + ' ' + tags + ' ' + post.description + ' ' + post.text).toLocaleLowerCase();
       return {
         post,
         score: words.every(w => hay.includes(w)) ? words.reduce((n, w) => n + (title.includes(w) ? 10 : 0) + (tags.includes(w) ? 5 : 0) + 1, 0) : 0
       };
-    }).filter(x => !words.length || x.score).sort((a, b) => b.score - a.score).slice(0, 16);
+    }).filter(x => !words.length || x.score).sort((a, b) => b.score - a.score).slice(0, 14) : [];
 
     results.replaceChildren();
     activeSearchIdx = 0;
-    if (!found.length) {
-      results.innerHTML = '<p class="search-empty">NO MATCH // 未找到对应篇章</p>';
+    if (!matchedCmds.length && !found.length) {
+      results.innerHTML = `<p class="search-empty">${searchData ? 'NO MATCH // 未找到对应篇章或指令（输入 / 查看全部指令）' : '正在载入索引…'}</p>`;
       return;
     }
-    found.forEach(({ post }, idx) => {
+
+    let itemCursor = 0;
+    matchedCmds.forEach(cmd => {
+      const idx = itemCursor++;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-result is-cmd' + (idx === 0 ? ' is-active' : '');
+      btn.innerHTML = `
+        <span class="search-cmd-left">
+          <span class="search-cmd-slash">${escapeHTML(cmd.slash)}</span>
+          <span class="search-cmd-title">${escapeHTML(cmd.title())}</span>
+        </span>
+        <span class="search-cmd-hint">${escapeHTML(cmd.hint)}</span>`;
+      btn.addEventListener('pointerenter', () => {
+        activeSearchIdx = idx;
+        syncSearchActive();
+      });
+      btn.addEventListener('click', () => {
+        searchDialog.close();
+        searchInput.value = '';
+        cmd.run();
+      });
+      results.append(btn);
+    });
+
+    found.forEach(({ post }) => {
+      const idx = itemCursor++;
       const a = document.createElement('a');
       a.className = 'search-result' + (idx === 0 ? ' is-active' : '');
       a.href = post.url;
@@ -725,21 +927,26 @@
     });
   };
 
-  const openSearch = async () => {
+  const openSearch = async (prefill = '') => {
+    if (document.documentElement.classList.contains('is-curtain-peek')) toggleCurtainPeek(false);
     if (!searchDialog.open) searchDialog.showModal();
+    if (prefill) searchInput.value = prefill;
     searchInput.focus();
-    if (searchData) { renderSearch(); return; }
+    renderSearch();
+    if (searchData) return;
     try {
       searchReq ||= fetch(root + 'search.json').then(r => r.json());
       searchData = await searchReq;
       renderSearch();
     } catch {
       searchReq = null;
-      results.innerHTML = '<p class="search-empty">索引载入失败</p>';
+      if (!searchInput.value.startsWith('/')) {
+        results.innerHTML = '<p class="search-empty">索引载入失败</p>';
+      }
     }
   };
 
-  $('.search-trigger')?.addEventListener('click', openSearch);
+  $('.search-trigger')?.addEventListener('click', () => openSearch());
   $('.search-close')?.addEventListener('click', () => searchDialog.close());
   searchInput?.addEventListener('input', renderSearch);
   searchInput?.addEventListener('keydown', e => {
@@ -766,7 +973,10 @@
   });
 
     document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeMobileNav();
+    if (e.key === 'Escape') {
+      closeMobileNav();
+      if (document.documentElement.classList.contains('is-curtain-peek')) toggleCurtainPeek(false);
+    }
     if ((e.metaKey || e.ctrlKey) && e.key.toLocaleLowerCase() === 'k') {
       e.preventDefault();
       openSearch();
@@ -808,10 +1018,35 @@
         }
       }
 
+      const lineCount = $$('.code-line-row', pre).length || 1;
       const bar = document.createElement('div');
       bar.className = 'code-bar';
+
+      const leftBox = document.createElement('span');
+      leftBox.className = 'code-bar-left';
       const langSpan = document.createElement('span');
       langSpan.textContent = lang;
+      const linesBadge = document.createElement('small');
+      linesBadge.className = 'code-lines-badge';
+      linesBadge.textContent = `${lineCount}L`;
+      leftBox.append(langSpan, linesBadge);
+
+      const actionsBox = document.createElement('span');
+      actionsBox.className = 'code-bar-actions';
+
+      if (lineCount > 34 && figure.closest('.reader-sheet')) {
+        const foldBtn = document.createElement('button');
+        foldBtn.type = 'button';
+        foldBtn.className = 'code-fold-btn magnetic-el';
+        foldBtn.dataset.magnet = '0.18';
+        foldBtn.textContent = 'FOLD';
+        foldBtn.addEventListener('click', () => {
+          const collapsed = figure.classList.toggle('is-collapsed');
+          foldBtn.textContent = collapsed ? `EXPAND (${lineCount}L)` : 'FOLD';
+        });
+        actionsBox.append(foldBtn);
+      }
+
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'code-copy-btn magnetic-el';
@@ -825,7 +1060,8 @@
           setTimeout(() => { copyBtn.textContent = 'COPY'; }, 1600);
         } catch {}
       });
-      bar.append(langSpan, copyBtn);
+      actionsBox.append(copyBtn);
+      bar.append(leftBox, actionsBox);
       figure.prepend(bar);
     });
 
@@ -846,6 +1082,33 @@
       img.dataset.zoomReady = 'true';
       img.addEventListener('click', () => showImage(img.src, img.alt));
     });
+
+    if (scope.matches?.('.reader-sheet, #pjax-viewport') || $('.reader-sheet', scope)) {
+      const readerArticle = scope.matches?.('.article-body') ? scope : $('.reader-sheet .article-body', scope);
+      if (readerArticle) {
+        $$('h1[id]:not(.is-dup-h1), h2[id], h3[id]', readerArticle).forEach(h => {
+          if (h.dataset.anchorReady) return;
+          h.dataset.anchorReady = 'true';
+          const labelText = h.textContent.trim();
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'heading-anchor-btn';
+          btn.setAttribute('aria-label', `复制章节链接：${labelText}`);
+          btn.title = '点击复制本节链接';
+          btn.textContent = '§';
+          btn.addEventListener('click', async e => {
+            e.stopPropagation();
+            const deepUrl = `${location.origin}${location.pathname}#${encodeURIComponent(h.id)}`;
+            try {
+              await copy(deepUrl);
+              history.replaceState({}, '', `#${encodeURIComponent(h.id)}`);
+              toast(`已复制章节链接 // § ${labelText.slice(0, 18)}`);
+            } catch {}
+          });
+          h.append(btn);
+        });
+      }
+    }
   };
 
   // ── 7. Page-Level Choreography & Continuous Scroll Engine ──
@@ -862,6 +1125,9 @@
     refreshMagnets();
 
     $('#hero-crest-btn', viewport)?.addEventListener('click', e => toggleMelody(e));
+    $$('[data-curtain-trigger]', viewport).forEach(btn => {
+      btn.addEventListener('click', () => toggleCurtainPeek(true));
+    });
     $('.colophon-crest-trigger', viewport)?.addEventListener('click', e => {
       const rect = e.currentTarget.getBoundingClientRect();
       spawnClickBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
@@ -1025,12 +1291,15 @@
         });
       });
 
-      noteKeys.forEach(key => {
+      noteKeys.forEach((key, noteIdx) => {
         key.addEventListener('click', () => {
           const ym = key.dataset.ym;
           lockedYm = lockedYm === ym ? '' : ym;
           dirRows.forEach(r => r.classList.remove('is-ym-glow'));
           if (readout && lockedYm) readout.textContent = key.dataset.caption;
+          const gemRect = ($('.key-gem', key) || key).getBoundingClientRect();
+          spawnClickBurst(gemRect.left + gemRect.width * 0.5, gemRect.top + gemRect.height * 0.5, false, true);
+          playCrystalKeyNote(noteIdx, key.classList.contains('tier-jasper'));
           syncChronicleFilter();
         });
       });
@@ -1334,11 +1603,23 @@
     }
   };
 
-  // ── 8. Seamless PJAX + Same-Page Smooth Chapter Anchor Router ──
+  // ── 8. Seamless View Transitions API × PJAX + Same-Page Smooth Chapter Anchor Router ──
   const pjaxViewport = $('#pjax-viewport');
   let pjaxController = null;
 
-  const navigateTo = async (url, pushState = true) => {
+  const normRoutePath = rawUrl => {
+    try {
+      return new URL(rawUrl, location.origin).pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+    } catch {
+      return '';
+    }
+  };
+
+  const clearMorphNames = () => {
+    $$('[style*="view-transition-name"]').forEach(el => el.style.removeProperty('view-transition-name'));
+  };
+
+  const navigateTo = async (url, pushState = true, originEl = null) => {
     if (!pjaxViewport) { location.href = url; return; }
     try {
       const target = new URL(url, location.origin);
@@ -1347,7 +1628,12 @@
       if (pjaxController) pjaxController.abort();
       pjaxController = new AbortController();
 
-      pjaxViewport.classList.add('pjax-leave');
+      const outgoingPostPath = document.body.classList.contains('is-post') ? normRoutePath(location.href) : '';
+      const targetRoutePath = normRoutePath(target.href);
+      const canVT = typeof document.startViewTransition === 'function' && !reducedMotion.matches && !document.hidden;
+
+      if (!canVT) pjaxViewport.classList.add('pjax-leave');
+
       const res = await fetch(target.pathname + target.search, { signal: pjaxController.signal });
       if (!res.ok) { location.href = url; return; }
 
@@ -1356,33 +1642,86 @@
       const nextViewport = $('#pjax-viewport', doc);
       if (!nextViewport) { location.href = url; return; }
 
-      document.title = doc.title;
-      document.body.className = doc.body.className;
-      pjaxViewport.innerHTML = nextViewport.innerHTML;
-      pjaxViewport.classList.remove('pjax-leave');
-      pjaxViewport.classList.add('pjax-enter');
-      setTimeout(() => pjaxViewport.classList.remove('pjax-enter'), 280);
+      const applySwap = () => {
+        document.title = doc.title;
+        document.body.className = doc.body.className;
+        pjaxViewport.innerHTML = nextViewport.innerHTML;
 
-      if (pushState) history.pushState({}, '', target.href);
-      if (mobileNav && !mobileNav.hidden) {
-        mobileNav.hidden = true;
-        menuToggleBtn?.setAttribute('aria-expanded', 'false');
-      }
+        if (pushState) history.pushState({}, '', target.href);
+        if (mobileNav && !mobileNav.hidden) {
+          mobileNav.hidden = true;
+          menuToggleBtn?.setAttribute('aria-expanded', 'false');
+        }
 
-      initPage(true);
+        // Deduplicate leading H1 synchronously before View Transition snapshot
+        const incomingBody = $('.reader-sheet .article-body', pjaxViewport);
+        if (incomingBody) {
+          const pTitle = (incomingBody.dataset.postTitle || '').trim();
+          const fH1 = $('h1', incomingBody);
+          if (fH1 && fH1 === incomingBody.firstElementChild) {
+            const hTxt = fH1.textContent.trim();
+            if (hTxt && pTitle.startsWith(hTxt)) fH1.classList.add('is-dup-h1');
+          }
+        }
 
-      if (target.hash) {
-        let anchor = null;
-        try { anchor = document.getElementById(decodeURIComponent(target.hash.slice(1))); } catch {}
-        if (anchor) {
-          requestAnimationFrame(() => anchor.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' }));
+        let matchedReturnCard = null;
+        if (canVT) {
+          const incomingReaderH1 = $('.reader-head h1', pjaxViewport);
+          if (incomingReaderH1) {
+            incomingReaderH1.style.viewTransitionName = 'lumina-morph-title';
+          } else if (outgoingPostPath) {
+            matchedReturnCard = $$('.stream-card[data-post-url]', pjaxViewport)
+              .find(c => normRoutePath(c.dataset.postUrl) === outgoingPostPath) || null;
+            if (matchedReturnCard) {
+              matchedReturnCard.classList.add('is-inview');
+              $('h3.stream-title', matchedReturnCard)?.style.setProperty('view-transition-name', 'lumina-morph-title');
+            }
+          }
+        }
+
+        initPage(true);
+
+        if (matchedReturnCard && (!target.hash || target.hash === '#sec-articles')) {
+          matchedReturnCard.scrollIntoView({ block: 'center', behavior: 'instant' });
+        } else if (target.hash) {
+          let anchor = null;
+          try { anchor = document.getElementById(decodeURIComponent(target.hash.slice(1))); } catch {}
+          if (anchor) anchor.scrollIntoView({ behavior: canVT || reducedMotion.matches ? 'instant' : 'smooth' });
+          else window.scrollTo({ top: 0, behavior: 'instant' });
         } else {
           window.scrollTo({ top: 0, behavior: 'instant' });
         }
+      };
+
+      if (canVT) {
+        clearMorphNames();
+        const originCard = originEl?.closest?.('.stream-card');
+        const originDirRow = !originCard ? originEl?.closest?.('.dir-row') : null;
+        if (originCard) {
+          $('h3.stream-title', originCard)?.style.setProperty('view-transition-name', 'lumina-morph-title');
+        } else if (originDirRow) {
+          $('.dir-title strong', originDirRow)?.style.setProperty('view-transition-name', 'lumina-morph-title');
+        } else if (!originEl && targetRoutePath) {
+          const cardByUrl = $$('.stream-card[data-post-url]', pjaxViewport)
+            .find(c => normRoutePath(c.dataset.postUrl) === targetRoutePath);
+          if (cardByUrl) {
+            $('h3.stream-title', cardByUrl)?.style.setProperty('view-transition-name', 'lumina-morph-title');
+          }
+        }
+        if (outgoingPostPath) {
+          $('.reader-head h1', pjaxViewport)?.style.setProperty('view-transition-name', 'lumina-morph-title');
+        }
+
+        const vt = document.startViewTransition(applySwap);
+        vt.finished.finally(clearMorphNames);
       } else {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        applySwap();
+        pjaxViewport.classList.remove('pjax-leave');
+        pjaxViewport.classList.add('pjax-enter');
+        setTimeout(() => pjaxViewport.classList.remove('pjax-enter'), 280);
       }
     } catch (err) {
+      clearMorphNames();
       if (err && err.name === 'AbortError') return;
       location.href = url;
     }
@@ -1416,7 +1755,7 @@
     }
 
     e.preventDefault();
-    navigateTo(target.href, true);
+    navigateTo(target.href, true, link);
   });
 
   addEventListener('popstate', () => navigateTo(location.href, false));
