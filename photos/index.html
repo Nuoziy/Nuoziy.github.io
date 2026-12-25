@@ -37,11 +37,11 @@
       document.documentElement.dataset.font = savedFont || 'wenkai';
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/lumina.css?v=20261225b">
+  <link rel="stylesheet" href="/css/lumina.css?v=20261226a">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
 <meta name="generator" content="Hexo 7.2.0"></head>
 <body class=" " data-root="/">
-  <div class="reading-laser" aria-hidden="true"></div>
+  <div class="top-edge-mask" id="top-edge-mask" aria-hidden="true"></div>
   <canvas class="fx-canvas" id="fx-canvas" aria-hidden="true"></canvas>
   <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 
@@ -55,12 +55,13 @@
   <!-- Persistent Audio -->
   <audio id="bgm-audio" preload="metadata" loop src="/aaa.mp3"></audio>
 
-  <!-- Light-Toned Translucent Magazine Top Bar -->
-  <header class="mag-header">
-    <div class="mag-header-inner">
-      <a class="mag-brand magnetic-el" data-magnet="0.2" href="/" aria-label="Nozie 首页">
+  <!-- Three-Island High-Density Porcelain Magazine Top Chrome -->
+  <header class="mag-header" id="mag-header">
+    <div class="mag-header-bar">
+      <!-- Island 1: Brand Medallion -->
+      <a class="chrome-island island-brand mag-brand magnetic-el" data-magnet="0.18" href="/" aria-label="Nozie 首页">
         
-<svg class="tianyi-mark-svg" width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+<svg class="tianyi-mark-svg" width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
   <rect x="6" y="6" width="16" height="16" rx="3" transform="rotate(45 14 14)" stroke="#38B6F6" stroke-width="1.8" fill="rgba(102,204,255,0.18)"/>
   <path d="M9.5 16C11 11.2 14.5 9.2 19.2 9.4C16.6 11.2 15.8 13.2 18.2 13.6C15.1 15 11.8 16.6 9.5 16Z" fill="#2BA8EB"/>
   <polygon points="14,2.5 16.4,5.3 14,8.1 11.6,5.3" fill="#2FD4A8"/>
@@ -69,37 +70,63 @@
         <span class="mag-swatch-tag">#66CCFF</span>
       </a>
 
-      <nav class="mag-nav" id="mag-nav" aria-label="章节导航">
-        <span class="nav-glide-pill" id="nav-glide-pill" aria-hidden="true"></span>
-        <a class="magnetic-el is-active" data-magnet="0.14" href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
-        <a class="magnetic-el" data-magnet="0.14" href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
-        <a class="magnetic-el" data-magnet="0.14" href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
-        <a class="magnetic-el" data-magnet="0.14" href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
-        <a class="magnetic-el" data-magnet="0.14" href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
-      </nav>
+      <!-- Island 2: Five-Chapter Glider + Scrolled Article Context + Integrated Bottom Laser -->
+      <div class="chrome-island island-center" id="island-center">
+        <nav class="mag-nav" id="mag-nav" aria-label="章节导航">
+          <span class="nav-glide-pill" id="nav-glide-pill" aria-hidden="true"></span>
+          <a class="magnetic-el is-active" data-magnet="0.12" href="/#sec-cover" data-chapter="sec-cover"><em>00</em>卷首</a>
+          <a class="magnetic-el" data-magnet="0.12" href="/#sec-articles" data-chapter="sec-articles"><em>01</em>篇章</a>
+          <a class="magnetic-el" data-magnet="0.12" href="/#sec-index" data-chapter="sec-index"><em>02</em>索引</a>
+          <a class="magnetic-el" data-magnet="0.12" href="/#sec-shelf" data-chapter="sec-shelf"><em>03</em>拾光</a>
+          <a class="magnetic-el" data-magnet="0.12" href="/#sec-about" data-chapter="sec-about"><em>04</em>关于</a>
+        </nav>
 
-      <div class="mag-actions">
-        <button type="button" class="mag-icon-btn search-trigger magnetic-el" data-magnet="0.24" aria-label="检索 (Ctrl+K)" title="检索文章 (Ctrl+K)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+        <div class="reader-context-bar" id="reader-context-bar" aria-hidden="true">
+          <a class="rc-back" href="/#sec-articles" title="返回文章长卷">← 长卷</a>
+          <span class="rc-sep"></span>
+          <button type="button" class="rc-title-btn" id="rc-title-btn" title="回到本文顶部">
+            <span class="rc-title" id="rc-title"></span>
+            <span class="rc-sec" id="rc-sec"></span>
+          </button>
+          <button type="button" class="rc-nav-peek" id="rc-nav-peek" title="展开五章导航" aria-label="展开五章导航">章节 ▾</button>
+        </div>
+
+        <div class="island-laser" aria-hidden="true"></div>
+      </div>
+
+      <!-- Island 3: Grouped Studio Console (Search Ctrl+K | Audio | Preferences) -->
+      <div class="chrome-island island-console mag-actions">
+        <button type="button" class="search-pill-btn search-trigger magnetic-el" data-magnet="0.18" aria-label="检索与指令 (Ctrl+K)" title="检索文章或输入 / 快捷指令 (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+          <span class="search-pill-label">检索</span>
+          <kbd class="search-pill-kbd">Ctrl K</kbd>
         </button>
-        <button type="button" class="mag-icon-btn music-toggle magnetic-el" data-magnet="0.24" id="music-toggle" aria-label="播放旋律" title="播放 / 暂停旋律" aria-pressed="false">
-          <span class="music-icon-idle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+
+        <span class="console-sep" aria-hidden="true"></span>
+
+        <button type="button" class="mag-icon-btn music-toggle magnetic-el" data-magnet="0.22" id="music-toggle" aria-label="播放旋律" title="播放 / 暂停旋律" aria-pressed="false">
+          <span class="music-icon-idle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
           <span class="music-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-        <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
+
+        <span class="console-sep hide-mobile" aria-hidden="true"></span>
+
+        <button type="button" class="mag-icon-btn font-cycle-btn hide-mobile magnetic-el" data-magnet="0.22" id="font-cycle-btn" aria-label="切换字体风格" title="切换字体风格（霞鹜文楷雅韵 / MiSans 现代高清）">
           <span class="aa-glyph">Aa</span>
         </button>
-        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.24" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景透景度（清透 / 柔纱 / 纸感 · Shift+点击纯享原画）">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+        <button type="button" class="mag-icon-btn veil-cycle-btn hide-mobile magnetic-el" data-magnet="0.22" id="veil-cycle-btn" aria-label="调节幕后透景度" title="切换背景透景度（清透 / 柔纱 / 纸感 · Shift+点击纯享原画）">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
         </button>
-        <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.24" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
-          <span class="sun-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
-          <span class="moon-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
+        <button type="button" class="mag-icon-btn theme-toggle magnetic-el" data-magnet="0.22" aria-label="浅色/深色切换" title="浅色 / 夜读模式">
+          <span class="sun-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></span>
+          <span class="moon-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 0 1 10.8 3.5a8.5 8.5 0 1 0 9.7 9.7Z"/></svg></span>
         </button>
         <button type="button" class="mag-icon-btn menu-toggle" aria-label="菜单" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
+
+      <div class="mobile-header-laser" aria-hidden="true"></div>
     </div>
 
     <nav class="mobile-nav" aria-label="手机导航与偏好" hidden>
@@ -197,6 +224,6 @@
   </button>
 
   <div class="toast" role="status" aria-live="polite"></div>
-  <script src="/js/lumina.js?v=20261225b" defer></script>
+  <script src="/js/lumina.js?v=20261226a" defer></script>
 </body>
 </html>

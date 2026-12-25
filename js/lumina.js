@@ -769,6 +769,19 @@
     window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
   });
 
+  // Scrolled Article Reader Context Bar Interactions (Inside Island 2)
+  const islandCenter = $('#island-center');
+  $('#rc-title-btn')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  });
+  $('#rc-nav-peek')?.addEventListener('click', () => {
+    islandCenter?.classList.add('is-nav-override');
+    syncHeaderPill(true);
+  });
+  islandCenter?.addEventListener('pointerleave', () => {
+    islandCenter.classList.remove('is-nav-override');
+  });
+
   const searchDialog = $('.search-dialog'), searchInput = $('#search-input'), results = $('#search-results');
   const escapeHTML = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let searchData = null, searchReq = null, activeSearchIdx = 0;
@@ -1473,8 +1486,14 @@
     // Global Scroll Parallax, Floating Top Capsule & Continuous Chapter Spy
     const sections = $$('[data-section]', viewport);
     const article = $('.reader-sheet .article-body', viewport);
+    const rcTitleEl = $('#rc-title');
+    const rcSecEl = $('#rc-sec');
+    const rcBarEl = $('#reader-context-bar');
+
     if (article) {
       const postTitle = (article.dataset.postTitle || '').trim();
+      if (rcTitleEl) rcTitleEl.textContent = postTitle || document.title.split('·')[0].trim();
+      if (rcSecEl) rcSecEl.textContent = '';
       const firstH1 = $('h1', article);
       if (firstH1 && firstH1 === article.firstElementChild) {
         const h1Text = firstH1.textContent.trim();
@@ -1486,8 +1505,17 @@
           if (det) det.open = false;
         });
       });
+    } else {
+      islandCenter?.classList.remove('is-reading-context', 'is-nav-override');
+      rcBarEl?.setAttribute('aria-hidden', 'true');
     }
     const headings = article ? $$('h1[id]:not(.is-dup-h1),h2[id],h3[id]', article) : [];
+    const cleanHeadingLabel = h => {
+      if (!h) return '';
+      const clone = h.cloneNode(true);
+      $$('.heading-anchor-btn', clone).forEach(b => b.remove());
+      return clone.textContent.trim();
+    };
     const floatTopPill = $('#float-top-pill');
     const floatTopPct = $('#float-top-pct');
 
@@ -1496,9 +1524,18 @@
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
       const ratio = Math.max(0, Math.min(1, scrollY / maxScroll));
       document.documentElement.style.setProperty('--scroll-p', ratio.toFixed(4));
+      document.documentElement.classList.toggle('is-scrolled', scrollY > 18);
+
       if (floatTopPill) {
         floatTopPill.classList.toggle('is-visible', scrollY > 420);
         if (floatTopPct) floatTopPct.textContent = `${Math.round(ratio * 100)}%`;
+      }
+
+      if (article && islandCenter) {
+        const showCtx = scrollY > 210 && document.body.classList.contains('is-post');
+        islandCenter.classList.toggle('is-reading-context', showCtx);
+        rcBarEl?.setAttribute('aria-hidden', String(!showCtx));
+        if (!showCtx) islandCenter.classList.remove('is-nav-override');
       }
 
       if (sections.length) {
@@ -1528,18 +1565,25 @@
         syncHeaderPill(false);
       }
 
-      if (headings.length && tocLinks.length) {
-        let activeH = headings[0];
-        headings.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.3) activeH = h; });
-        let activeLink = null;
-        tocLinks.forEach(link => {
-          let id = '';
-          try { id = decodeURIComponent(link.hash.slice(1)); } catch {}
-          const on = id === activeH?.id;
-          link.classList.toggle('active', on);
-          if (on) activeLink = link;
-        });
-        if (!hoveredToc) moveTocPill(activeLink);
+      if (headings.length) {
+        let activeH = null;
+        headings.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.32) activeH = h; });
+        if (rcSecEl) {
+          const secTxt = cleanHeadingLabel(activeH);
+          rcSecEl.textContent = secTxt ? `· § ${secTxt}` : '';
+        }
+        if (tocLinks.length) {
+          const tocTarget = activeH || headings[0];
+          let activeLink = null;
+          tocLinks.forEach(link => {
+            let id = '';
+            try { id = decodeURIComponent(link.hash.slice(1)); } catch {}
+            const on = id === tocTarget?.id;
+            link.classList.toggle('active', on);
+            if (on) activeLink = link;
+          });
+          if (!hoveredToc) moveTocPill(activeLink);
+        }
       }
       scrollTick = false;
     };
